@@ -20,7 +20,7 @@
     @keyframes introReveal{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(-3vh) scale(1)}}
     #labelLayer{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
     .kite-label{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:block;padding:5px 10px 4px;border-radius:999px;background:#21182b;border:1px solid #fff2d7;color:#fff7e8;font:900 11px/1.1 system-ui,sans-serif;letter-spacing:.65px;white-space:nowrap;text-shadow:none;box-shadow:0 3px 10px rgba(18,11,28,.42);backdrop-filter:none;will-change:left,top}
-    .kite-label.player{background:#ffe09a;border:2px solid #fff7dc;color:#382238;font-size:12px;letter-spacing:1px;box-shadow:0 0 0 2px rgba(255,181,76,.48),0 0 18px rgba(255,190,80,.85),0 3px 12px #21152e99}
+    .kite-label.player{z-index:12;background:#ffe09a;border:2px solid #fff7dc;color:#382238;font-size:12px;letter-spacing:1px;box-shadow:0 0 0 2px rgba(255,181,76,.48),0 0 18px rgba(255,190,80,.85),0 3px 12px #21152e99}
     .kite-label.phantom{background:#191321;border-color:#b79aff;color:#e7dcff}
     #fightLink{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;display:none;overflow:visible}
     #fightLink line{stroke:#ffe4a0;stroke-width:3;stroke-linecap:round;stroke-dasharray:7 7;filter:drop-shadow(0 1px 4px rgba(34,20,37,.9))}
@@ -371,21 +371,23 @@
     for(let i=0;i<9;i++){const bow=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:i%2?design.accent:design.color,side:THREE.DoubleSide,roughness:.82,depthTest:!player,depthWrite:!player}));const p=[0,-.12,0,-.34,-.82,.02,0,-.62,0,.34,-.82,.02];bow.geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3));bow.geometry.computeVertexNormals();bow.position.y=-i*.92;tail.add(bow);bows.push(bow);}
     const anchor=player?V(0,roofY+1.2,6):V(rand(-34,34),roofY+1.2,rand(5,22));
     const pts=Array.from({length:22},()=>V());const stringGeo=new THREE.BufferGeometry().setFromPoints(pts);const stringMat=new THREE.LineBasicMaterial({color:player?0x261923:0x30212d,transparent:true,opacity:.96,linewidth:2,toneMapped:false});const string=new THREE.Line(stringGeo,stringMat);scene.add(string);
-    const label=document.createElement('div');label.className='kite-label'+(player?' player':name.toLowerCase().includes('phantom')?' phantom':'');label.textContent=player?'YOU':name;$('labelLayer').appendChild(label);
-    let glow=null;if(player){const gc=document.createElement('canvas');gc.width=128;gc.height=128;const gx=gc.getContext('2d'),gr=gx.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(255,246,190,.72)');gr.addColorStop(.28,'rgba(255,186,72,.40)');gr.addColorStop(1,'rgba(255,126,42,0)');gx.fillStyle=gr;gx.fillRect(0,0,128,128);const gt=new THREE.CanvasTexture(gc);gt.colorSpace=THREE.SRGBColorSpace;glow=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0xffd07a,transparent:true,opacity:.48,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false}));glow.position.set(0,0,-.2);glow.scale.set(11.5,13.5,1);glow.renderOrder=27;group.add(glow);}
+    const label=document.createElement('div');label.className='kite-label'+(player?' player':name.toLowerCase().includes('phantom')?' phantom':'');label.textContent=player?'YOU':name;label.dataset.kiteOwner=player?'player':name;$('labelLayer').appendChild(label);
+    let glow=null,glowRing=null;if(player){const gc=document.createElement('canvas');gc.width=128;gc.height=128;const gx=gc.getContext('2d'),gr=gx.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(255,246,190,.72)');gr.addColorStop(.28,'rgba(255,186,72,.40)');gr.addColorStop(1,'rgba(255,126,42,0)');gx.fillStyle=gr;gx.fillRect(0,0,128,128);const gt=new THREE.CanvasTexture(gc);gt.colorSpace=THREE.SRGBColorSpace;glow=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0xffd07a,transparent:true,opacity:.48,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false}));glow.position.set(0,0,-.2);glow.scale.set(11.5,13.5,1);glow.renderOrder=27;group.add(glow);
+      const ringMat=new THREE.MeshBasicMaterial({color:0xffd36f,transparent:true,opacity:.76,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});glowRing=new THREE.Mesh(new THREE.TorusGeometry(4.25,.095,8,56),ringMat);glowRing.scale.set(1,1.16,1);glowRing.position.set(0,0,-.42);glowRing.renderOrder=26;group.add(glowRing);
+    }
     const heartsCanvas=document.createElement('canvas');heartsCanvas.width=144;heartsCanvas.height=36;const heartsCtx=heartsCanvas.getContext('2d');
     const heartsTexture=new THREE.CanvasTexture(heartsCanvas);heartsTexture.colorSpace=THREE.SRGBColorSpace;
     const heartsSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:heartsTexture,transparent:true,depthWrite:false,depthTest:false,toneMapped:false}));heartsSprite.scale.set(3.7,.92,1);heartsSprite.position.set(3.45,-2.45,.22);heartsSprite.renderOrder=player?32:5;group.add(heartsSprite);
     scene.add(group);
     group.scale.setScalar(player?1.28:1.14);
     if(player){rods.forEach(m=>m.renderOrder=29);bows.forEach(m=>m.renderOrder=31);}
-    const kite={name,design,player,group,face,faceGeo,outline,tail,bows,string,stringGeo,stringMat,anchor,label,glow,heartsCanvas,heartsCtx,heartsTexture,heartsSprite,position:V(),velocity:V(),target:V(),hearts:3,hits:0,lastFightCrossingAt:-Infinity,formationOffsetX:0,formationOffsetY:0,cut:false,cutAt:0,phase:rand(0,6),active:true,baseZ:player?-28:rand(-42,-24),startX:0,encounterCooldown:0};
+    const kite={name,design,player,group,face,faceGeo,outline,tail,bows,string,stringGeo,stringMat,anchor,label,glow,glowRing,heartsCanvas,heartsCtx,heartsTexture,heartsSprite,position:V(),velocity:V(),target:V(),hearts:3,hits:0,lastFightCrossingAt:-Infinity,formationOffsetX:0,formationOffsetY:0,cut:false,cutAt:0,phase:rand(0,6),active:true,baseZ:player?-28:rand(-42,-24),startX:0,encounterCooldown:0};
     drawKiteHearts(kite);return kite;
   }
   function drawKiteHearts(k){const c=k.heartsCtx;c.clearRect(0,0,144,36);for(let i=0;i<(k.maxHits||3);i++){const x=25+i*47,y=18,s=11;c.fillStyle=i<k.hearts?'#ff7477':'rgba(126,111,126,.65)';c.beginPath();c.moveTo(x,y+s*.9);c.bezierCurveTo(x-s*1.4,y-s*.15,x-s*.8,y-s*1.4,x,y-s*.35);c.bezierCurveTo(x+s*.8,y-s*1.4,x+s*1.4,y-s*.15,x,y+s*.9);c.fill();}k.heartsTexture.needsUpdate=true;}
   function setKiteString(k){const pos=k.group.position, arr=k.stringGeo.attributes.position.array, end=k.anchor;const sag=k.player?2.8:2.1;
     for(let i=0;i<22;i++){const t=i/21;const x=lerp(pos.x,end.x,t),y=lerp(pos.y,end.y,t)-Math.sin(Math.PI*t)*sag,z=lerp(pos.z,end.z,t)+Math.sin(Math.PI*t)*.7;arr[i*3]=x;arr[i*3+1]=y;arr[i*3+2]=z;}k.stringGeo.attributes.position.needsUpdate=true;k.stringGeo.computeBoundingSphere();}
-  function updateKiteBend(k,t){const p=k.faceGeo.attributes.position;k.face.material.emissiveIntensity=(k.player ? .23 : .14)+Math.max(0,-sunDir.z)*.1;if(k.glow)k.glow.material.opacity=.38+Math.sin(t*2.6+k.phase)*.07;const flutter=Math.sin(t*14+k.phase)*.11;const arr=p.array;arr[2]=flutter;arr[5]=.17+flutter;arr[8]=.03;arr[11]=.17-flutter;p.needsUpdate=true;k.faceGeo.computeVertexNormals();k.tail.rotation.z=Math.sin(t*10+k.phase)*.12;k.bows.forEach((b,i)=>{b.rotation.z=Math.sin(t*12-i*.8+k.phase)*.22;b.rotation.x=Math.cos(t*9-i+k.phase)*.12;});k.group.rotation.z=Math.sin(t*1.8+k.phase)*.055;k.group.rotation.x=Math.sin(t*1.25+k.phase)*.035;}
+  function updateKiteBend(k,t){const p=k.faceGeo.attributes.position;k.face.material.emissiveIntensity=(k.player ? .23 : .14)+Math.max(0,-sunDir.z)*.1;if(k.glow)k.glow.material.opacity=.38+Math.sin(t*2.6+k.phase)*.07;if(k.glowRing)k.glowRing.material.opacity=.66+Math.sin(t*3.1+k.phase)*.12;const flutter=Math.sin(t*14+k.phase)*.11;const arr=p.array;arr[2]=flutter;arr[5]=.17+flutter;arr[8]=.03;arr[11]=.17-flutter;p.needsUpdate=true;k.faceGeo.computeVertexNormals();k.tail.rotation.z=Math.sin(t*10+k.phase)*.12;k.bows.forEach((b,i)=>{b.rotation.z=Math.sin(t*12-i*.8+k.phase)*.22;b.rotation.x=Math.cos(t*9-i+k.phase)*.12;});k.group.rotation.z=Math.sin(t*1.8+k.phase)*.055;k.group.rotation.x=Math.sin(t*1.25+k.phase)*.035;}
 
   const birdFlocks=[];
   function createBird(){const g=new THREE.Group();const wingMat=new THREE.LineBasicMaterial({color:0x37303b,transparent:true,opacity:.92});const wingGeom=new THREE.BufferGeometry().setFromPoints([V(-.8,0,0),V(0,.25,0),V(.8,0,0)]);const w1=new THREE.Line(wingGeom,wingMat);g.add(w1);return g;}
@@ -429,6 +431,7 @@
   let mode='sunset',campaignLevel=0,matchDuration=90,elapsed=0,timeLeft=90,running=false,paused=false,ended=false;
   let player=null,rivals=[],fallingKites=[],kites=[],score=0,cuts=0,playerHearts=3,windIndex=0,windVector=V(1,0,.25),lastWindChange=0;
   let activeEncounter=null,encounterAngle=0,encounterSpeed=230,encounterTime=0,lastFightTapAt=0,matchFightCount=0,lastToast=0,toastTimer=null,earnedCoins=0,matchSeed=dateSeed;
+  let huntTarget=null,lastHuntedRival=null,huntStartedAt=0,huntUntil=0,nextHuntAt=.35,huntCycle=0;
   let comboCount=0,lastCutAt=-Infinity,introActive=false,introElapsed=0,phantomSpawned=false;
   let dailyStreak=Number(saveData.dailyStreak)||0;
   const windNames=['WEST','SOUTH-WEST','SOUTH','EAST','NORTH-EAST','NORTH','NORTH-WEST','CALM'];
@@ -462,16 +465,42 @@
   function renderRivalPanel(){const box=$('rivalPanel');box.innerHTML='';rivals.forEach(k=>{const line=document.createElement('div');line.className='rivalLine';line.dataset.name=k.name;const n=document.createElement('span');n.className='rivalName';n.textContent=k.name;const h=document.createElement('span');h.className='hearts';h.innerHTML=Array.from({length:k.maxHits||3},(_,i)=>`<i class="heart ${i>=k.hearts?'off':''}"></i>`).join('');line.append(n,h);box.appendChild(line);});}
   function updateRivalHearts(k){const row=[...$('rivalPanel').children].find(x=>x.dataset.name===k.name);if(row){row.querySelector('.hearts').innerHTML=Array.from({length:k.maxHits||3},(_,i)=>`<i class="heart ${i>=k.hearts?'off':''}"></i>`).join('');}}
   function updateFightTargetStatus(k){const box=$('fightTargetStatus');if(!k){box.classList.remove('show');return;}const done=clamp(Number(k.hits)||0,0,3);box.querySelector('.targetName').textContent=k.name.toUpperCase();box.querySelector('.targetHearts').textContent='♥'.repeat(3-done)+'♡'.repeat(done);box.classList.add('show');}
+  // Aim a rival string through the player's string midpoint. The two rendered
+  // sagging strings then meet near their middles instead of relying on chance.
+  function hunterAimFor(playerKite,rivalKite){
+    return V(
+      playerKite.position.x+playerKite.anchor.x-rivalKite.anchor.x,
+      playerKite.position.y+playerKite.anchor.y-rivalKite.anchor.y-1.4,
+      playerKite.position.z+playerKite.anchor.z-rivalKite.anchor.z
+    );
+  }
   // A green tap always advances this one locked rival. Hearts are a display derived from hits.
   function recordLockedGreenHit(encounter){if(!encounter||!encounter.rival||encounter.rival.cut||encounter.cutTriggered)return false;const target=encounter.rival;target.hits=clamp((Number(target.hits)||0)+1,0,3);target.hearts=3-target.hits;encounter.hitCount=target.hits;if(target.hits>=3){encounter.cutTriggered=true;return true;}return false;}
-  // Quiet startup self-check: exercise the exact hit function used by live fights.
-  (function fightCutSelfCheck(){const rival={hits:0,hearts:3,cut:false};const encounter={rival,hitCount:0,cutTriggered:false};let cutFires=0;for(let i=0;i<3;i++){if(recordLockedGreenHit(encounter)){cutFires++;rival.cut=true;}}if(cutFires!==1||rival.hits!==3||rival.hearts!==0||!rival.cut)throw new Error('KAI PO CHE fight self-check failed');})();
+  // Shared cut-state commit used by both live cuts and the silent startup self-check.
+  function commitRivalCutState(rival,state){if(!rival||rival.cut)return false;rival.cut=true;rival.hits=3;rival.hearts=0;state.cuts+=1;return true;}
+  // Quiet self-check: intro -> scheduled Pappu hunt -> string meeting -> 3 green taps -> 1/3.
+  (function firstFightFlowSelfCheck(){
+    const testPlayer={position:V(2,41,-30),anchor:V(0,10,5)};
+    const testRival={position:V(-48,34,-35),anchor:V(-25,10,16),hits:0,hearts:3,cut:false};
+    const aim=hunterAimFor(testPlayer,testRival);let fightAt=null,simTime=0;
+    for(let i=0;i<480;i++){
+      const dt=1/60;simTime+=dt;
+      if(simTime>=.35)testRival.position.lerp(aim,1-Math.exp(-dt*8));
+      const playerMid=V((testPlayer.position.x+testPlayer.anchor.x)*.5,(testPlayer.position.y+testPlayer.anchor.y)*.5-2.8,(testPlayer.position.z+testPlayer.anchor.z)*.5+.7);
+      const rivalMid=V((testRival.position.x+testRival.anchor.x)*.5,(testRival.position.y+testRival.anchor.y)*.5-2.1,(testRival.position.z+testRival.anchor.z)*.5+.7);
+      if(simTime>=.35&&playerMid.distanceTo(rivalMid)<3.4){fightAt=simTime;break;}
+    }
+    if(fightAt===null||fightAt>8)throw new Error('KAI PO CHE first-hunt self-check failed');
+    const rival={hits:0,hearts:3,cut:false},encounter={rival,hitCount:0,cutTriggered:false},matchState={cuts:0};let cutsFired=0;
+    for(let i=0;i<3;i++){if(recordLockedGreenHit(encounter)){cutsFired++;if(!commitRivalCutState(rival,matchState))throw new Error('KAI PO CHE cut commit self-check failed');}}
+    if(cutsFired!==1||matchState.cuts!==1||`${matchState.cuts}/3`!=='1/3'||rival.hits!==3||rival.hearts!==0||!rival.cut)throw new Error('KAI PO CHE 3-hit self-check failed');
+  })();
   function updatePlayerHearts(){$('playerHearts').innerHTML=Array.from({length:3},(_,i)=>`<i class="bigHeart ${i>=playerHearts?'off':''}"></i>`).join('');if(player){player.hearts=playerHearts;drawKiteHearts(player);}}
   function startMatch(){
     audio.init();if(audio.ctx&&audio.ctx.state==='suspended')audio.ctx.resume();
     if(mode==='daily')random=mulberry32(dateSeed);else if(mode==='campaign')random=mulberry32(4400+campaignLevel*977+dateSeed%997);else random=Math.random;
     matchSeed=mode==='daily'?dateSeed:Math.floor(Math.random()*999999);
-    elapsed=0;timeLeft=90;score=0;cuts=0;earnedCoins=0;playerHearts=3;windIndex=0;windVector.set(1,0,.25);lastWindChange=0;activeEncounter=null;lastFightTapAt=0;matchFightCount=0;comboCount=0;lastCutAt=-Infinity;phantomSpawned=false;ended=false;paused=false;running=true;fastBeat=false;finalBeat=false;introActive=true;introElapsed=0;slowMoUntil=0;cutZoomUntil=0;
+    elapsed=0;timeLeft=90;score=0;cuts=0;earnedCoins=0;playerHearts=3;windIndex=0;windVector.set(1,0,.25);lastWindChange=0;activeEncounter=null;lastFightTapAt=0;matchFightCount=0;huntTarget=null;lastHuntedRival=null;huntStartedAt=0;huntUntil=0;nextHuntAt=.35;huntCycle=0;comboCount=0;lastCutAt=-Infinity;phantomSpawned=false;ended=false;paused=false;running=true;fastBeat=false;finalBeat=false;introActive=true;introElapsed=0;slowMoUntil=0;cutZoomUntil=0;
     $('front').style.display='none';$('end').style.display='none';$('pauseCurtain').style.display='none';$('meter').style.display='none';$('goalSub').textContent=mode==='campaign'?levels[campaignLevel].place:'BEFORE SUNSET';
     $('matchIntro').classList.add('show');$('introTitle').textContent=`Uttarayan Evening - ${mode==='campaign'?levels[campaignLevel].name:'Pune'}`;$('bottomHint').style.display='none';$('duskTint').style.opacity='0';
     spawnRivals();updateHUD();showToast('Get ready to fly!');audio.setTempo(650);
@@ -485,7 +514,26 @@
   function updateHUD(){ $('cutCount').textContent=`${cuts}/${goalCount()}`;$('timer').textContent=fmtTime(timeLeft);$('scoreText').textContent=score.toLocaleString('en-IN');$('coinText').textContent=saveData.coins;$('shopCoins').textContent=saveData.coins;$('windText').textContent=`WIND · ${windNames[windIndex]}`;$('windArrow').style.transform=`rotate(${Math.atan2(windVector.z,windVector.x)*180/Math.PI}deg)`; }
   function addScore(n){score=Math.max(0,score+n);}
   function addCoins(n){earnedCoins+=n;saveData.coins+=n;safeSave();$('coinText').textContent=saveData.coins;$('shopCoins').textContent=saveData.coins;}
-  function closestStringCrossing(a,b){let best=Infinity,pa=null,pb=null;const samples=13;for(let i=0;i<=samples;i++){const t=i/samples;const p=V(lerp(a.position.x,a.anchor.x,t),lerp(a.position.y,a.anchor.y,t)-Math.sin(Math.PI*t)*(a.player?2.8:2.1),lerp(a.position.z,a.anchor.z,t)+Math.sin(Math.PI*t)*.7);for(let j=0;j<=samples;j++){const u=j/samples;const q=V(lerp(b.position.x,b.anchor.x,u),lerp(b.position.y,b.anchor.y,u)-Math.sin(Math.PI*u)*2.1,lerp(b.position.z,b.anchor.z,u)+Math.sin(Math.PI*u)*.7);const d=p.distanceToSquared(q);if(d<best){best=d;pa=p;pb=q;}}}return {distance:Math.sqrt(best),point:pa&&pb?pa.clone().add(pb).multiplyScalar(.5):a.position.clone().lerp(b.position,.5)};}
+  const segU=V(),segV=V(),segW=V(),segPA=V(),segPB=V(),segP0=V(),segP1=V(),segQ0=V(),segQ1=V();
+  function closestPointsOnSegments(p0,p1,q0,q1,outP,outQ){
+    segU.subVectors(p1,p0);segV.subVectors(q1,q0);segW.subVectors(p0,q0);
+    const aa=segU.dot(segU),bb=segU.dot(segV),cc=segV.dot(segV),dd=segU.dot(segW),ee=segV.dot(segW),den=aa*cc-bb*bb,eps=1e-8;
+    let sn,sd=den,tn,td=den;
+    if(den<eps){sn=0;sd=1;tn=ee;td=cc;}
+    else{sn=bb*ee-cc*dd;tn=aa*ee-bb*dd;if(sn<0){sn=0;tn=ee;td=cc;}else if(sn>sd){sn=sd;tn=ee+bb;td=cc;}}
+    if(tn<0){tn=0;if(-dd<0)sn=0;else if(-dd>aa)sn=sd;else{sn=-dd;sd=aa;}}
+    else if(tn>td){tn=td;if(-dd+bb<0)sn=0;else if(-dd+bb>aa)sn=sd;else{sn=-dd+bb;sd=aa;}}
+    const sc=Math.abs(sn)<eps?0:sn/(Math.abs(sd)<eps?1:sd),tc=Math.abs(tn)<eps?0:tn/(Math.abs(td)<eps?1:td);
+    outP.copy(p0).addScaledVector(segU,sc);outQ.copy(q0).addScaledVector(segV,tc);return outP.distanceToSquared(outQ);
+  }
+  function closestStringCrossing(a,b){
+    const aa=a.stringGeo.attributes.position.array,bb=b.stringGeo.attributes.position.array;let best=Infinity,bx=0,by=0,bz=0;
+    for(let i=0;i<21;i++){const ai=i*3,an=(i+1)*3;segP0.set(aa[ai],aa[ai+1],aa[ai+2]);segP1.set(aa[an],aa[an+1],aa[an+2]);
+      for(let j=0;j<21;j++){const bi=j*3,bn=(j+1)*3;segQ0.set(bb[bi],bb[bi+1],bb[bi+2]);segQ1.set(bb[bn],bb[bn+1],bb[bn+2]);const d=closestPointsOnSegments(segP0,segP1,segQ0,segQ1,segPA,segPB);if(d<best){best=d;bx=(segPA.x+segPB.x)*.5;by=(segPA.y+segPB.y)*.5;bz=(segPA.z+segPB.z)*.5;}}
+    }
+    return {distance:Math.sqrt(best),point:V(bx,by,bz)};
+  }
+  function fightProximityThreshold(){const distance=camera.position.distanceTo(player.position);const worldPerPixel=(2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5)))/Math.max(1,innerHeight);return clamp(worldPerPixel*30,2.4,5.2);}
   function hideFightUI(){
     $('meter').style.display='none';$('meter').style.opacity='1';$('fightLink').style.display='none';$('fightTargetStatus').classList.remove('show');$('meter').classList.remove('first-fight');
   }
@@ -496,6 +544,7 @@
     // Rejoining this rival within the three-second grace period keeps its existing hits.
     k.hits=clamp(Number(k.hits)||0,0,3);k.hearts=3-k.hits;k.lastFightCrossingAt=elapsed;
     activeEncounter={rival:k,point:point.clone(),isFirst,zoneStart,zoneEnd,missesInRow:0,startedAt:elapsed,lastCrossingAt:elapsed,crossingActive:true,hitCount:k.hits,cutTriggered:false};
+    huntTarget=null;lastHuntedRival=k;nextHuntAt=elapsed+rand(6,10);
     encounterAngle=0;encounterTime=0;lastFightTapAt=0;
     // First duel stays generous; later duels use the regular timing window.
     encounterSpeed=isFirst?145:(k.kind==='phantom'?340:230);
@@ -537,7 +586,7 @@
     wrap.classList.remove('show');void wrap.offsetWidth;wrap.classList.add('show');clearTimeout(celebrationTimer);celebrationTimer=setTimeout(()=>{wrap.classList.remove('show');wrap.innerHTML='';},1450);
   }
   function cutRival(k){
-    if(!k||k.cut)return;k.cut=true;k.cutAt=elapsed;k.hits=3;k.hearts=0;drawKiteHearts(k);k.stringMat.opacity=.72;k.stringMat.color.setHex(0x261b2b);k.velocity.set(rand(-3,3),-2,rand(-2,2));
+    const cutState={cuts};if(!commitRivalCutState(k,cutState))return;cuts=cutState.cuts;k.cutAt=elapsed;drawKiteHearts(k);k.stringMat.opacity=.72;k.stringMat.color.setHex(0x261b2b);k.velocity.set(rand(-3,3),-2,rand(-2,2));
     if(activeEncounter&&activeEncounter.rival===k){activeEncounter=null;hideFightUI();}
     // Remove the target from future crossing selection, while keeping it alive for its fall animation.
     rivals=rivals.filter(r=>r!==k);fallingKites.push(k);
@@ -546,7 +595,7 @@
     const oldHearts=playerHearts;playerHearts=Math.min(3,playerHearts+1);if(playerHearts!==oldHearts)updatePlayerHearts();
     comboCount=(elapsed-lastCutAt<=10)?comboCount+1:1;lastCutAt=elapsed;
     const base=k.kind==='phantom'?650:350,comboBonus=comboCount>1?125*(comboCount-1):0;
-    audio.snap();setTimeout(()=>audio.cheer(),180);addScore(base+comboBonus);addCoins(k.kind==='phantom'?35:12);cuts++;updateHUD();
+    audio.snap();setTimeout(()=>audio.cheer(),180);addScore(base+comboBonus);addCoins(k.kind==='phantom'?35:12);updateHUD();
     // 0.6s slow-motion beat, camera punch-in, paper confetti, golden shout and loose-string tumble.
     slowMoUntil=performance.now()+600;cutZoomUntil=performance.now()+960;cutFocus.copy(k.position);celebrateCut(comboCount);
     showToast(comboCount>1?`COMBO x${comboCount}! KAI PO CHE! 🪁`:'KAI PO CHE! 🪁');
@@ -617,28 +666,46 @@
   function updateCityMotion(t){laundry.forEach(o=>{o.clothes.forEach((m,i)=>{m.rotation.z=Math.sin(t*3+o.phase+i)*.18+windVector.x*.055;m.rotation.y=windVector.z*.08;});});flags.forEach(o=>{o.flag.rotation.y=windVector.x*.27+Math.sin(t*4+o.phase)*.12;o.flag.rotation.z=windVector.z*.15;});wavingPeople.forEach(o=>{o.armPivot.rotation.z=-.72+Math.sin(t*5+o.phase)*.42+windVector.x*.08;});smoke.forEach(o=>{const a=o.line.geometry.attributes.position;for(let i=0;i<a.count;i++){const rise=i*.8;a.setXYZ(i,windVector.x*rise*.5+Math.sin(t+o.phase+i*.45)*.22,rise,windVector.z*rise*.5);}a.needsUpdate=true;o.line.material.opacity=.1+Math.sin(t+o.phase)*.035;});}
   const tmpProject=V();
   function updatePlayer(dt,t){if(!player)return;const desiredX=pointerX*44,desiredY=clamp(43-pointerY*18,25,67);player.target.set(desiredX,desiredY,-30+windVector.z*1.2);const follow=1-Math.exp(-dt*3.7);player.position.x=lerp(player.position.x,player.target.x+windVector.x*1.4,follow);player.position.y=lerp(player.position.y,player.target.y+Math.sin(t*1.3)*.6,follow);player.position.z=lerp(player.position.z,player.target.z,follow);player.group.position.copy(player.position);updateKiteBend(player,t);setKiteString(player);}
+  function scheduleRivalHunt(t){
+    if(activeEncounter)return;
+    if(huntTarget&&(huntTarget.cut||t>=huntUntil)){
+      huntTarget=null;nextHuntAt=t+(matchFightCount===0?.35:rand(6,10));
+    }
+    if(!huntTarget&&t>=nextHuntAt){
+      const available=rivals.filter(k=>!k.cut&&k.encounterCooldown<=0);
+      let candidate=null;
+      if(matchFightCount===0)candidate=available.find(k=>k.kind==='straight')||available[0]||null;
+      else{
+        for(let n=0;n<available.length;n++){const idx=(huntCycle+n)%Math.max(1,available.length),pick=available[idx];if(pick&&pick!==lastHuntedRival){candidate=pick;huntCycle=(idx+1)%available.length;break;}}
+        if(!candidate)candidate=available[0]||null;
+      }
+      if(candidate){huntTarget=candidate;lastHuntedRival=candidate;huntStartedAt=t;huntUntil=t+3.8;}
+      else nextHuntAt=t+1;
+    }
+  }
   function updateRivals(dt,t){
+    scheduleRivalHunt(t);
     const all=[...rivals,...fallingKites];
     for(const k of all){
-      if(k.cut){
-        k.position.addScaledVector(k.velocity,dt);k.velocity.y-=9*dt;k.group.position.copy(k.position);k.group.rotation.z+=dt*2.6;k.group.rotation.x+=dt*1.6;k.anchor.x+=Math.sin(t*3+k.phase)*dt*1.1;k.anchor.y=Math.max(.4,k.anchor.y-dt*1.2);setKiteString(k);if(k.label)k.label.style.display='none';
-        if(k.position.y < -18){removeKite(k);fallingKites=fallingKites.filter(f=>f!==k);kites=kites.filter(x=>x!==k);}
-        continue;
-      }
+      if(k.cut){k.position.addScaledVector(k.velocity,dt);k.velocity.y-=9*dt;k.group.position.copy(k.position);k.group.rotation.z+=dt*2.6;k.group.rotation.x+=dt*1.6;k.anchor.x+=Math.sin(t*3+k.phase)*dt*1.1;k.anchor.y=Math.max(.4,k.anchor.y-dt*1.2);setKiteString(k);if(k.label)k.label.style.display='none';if(k.position.y < -18){removeKite(k);fallingKites=fallingKites.filter(f=>f!==k);kites=kites.filter(x=>x!==k);}continue;}
       k.encounterCooldown=Math.max(0,k.encounterCooldown-dt);
-      const p=player.position;let tx,ty;
-      if(k.kind==='straight'){tx=p.x-18+Math.sin(t*.55+k.phase)*3;ty=p.y+2+Math.sin(t*.8+k.phase)*2;}
-      else if(k.kind==='dodge'){tx=p.x+18+Math.sin(t*1.55+k.phase)*8;ty=p.y+12+Math.cos(t*1.3+k.phase)*5;}
-      else if(k.kind==='aggressive'){tx=p.x+Math.sin(t*1.2+k.phase)*6;ty=p.y+21+Math.cos(t*1.8+k.phase)*5;}
-      else {tx=p.x+Math.sin(t*2.1+k.phase)*12;ty=p.y+15+Math.cos(t*1.7+k.phase)*7;}
-      if(mode==='campaign'&&campaignLevel===0&&k.kind==='straight')tx=p.x-16;
-      // Light pairwise separation keeps kite silhouettes and their name tags distinct.
+      const p=player.position;let tx,ty,tz;
+      const isLocked=!!(activeEncounter&&activeEncounter.rival===k),isHunter=k===huntTarget;
+      if(isLocked||isHunter){const aim=hunterAimFor(player,k);tx=aim.x;ty=aim.y;tz=aim.z;}
+      else if(k.kind==='straight'){tx=p.x-18+Math.sin(t*.55+k.phase)*3;ty=p.y+2+Math.sin(t*.8+k.phase)*2;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
+      else if(k.kind==='dodge'){tx=p.x+18+Math.sin(t*1.55+k.phase)*8;ty=p.y+12+Math.cos(t*1.3+k.phase)*5;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
+      else if(k.kind==='aggressive'){tx=p.x+Math.sin(t*1.2+k.phase)*6;ty=p.y+21+Math.cos(t*1.8+k.phase)*5;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
+      else{tx=p.x+Math.sin(t*2.1+k.phase)*12;ty=p.y+15+Math.cos(t*1.7+k.phase)*7;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
+      // The hunter and the encounter-locked rival are exempt from separation;
+      // all other AI kites continue to keep their visual spacing.
       let pushX=0,pushY=0;
-      for(const other of rivals){if(other===k||other.cut)continue;let dx=k.position.x-other.position.x,dy=k.position.y-other.position.y;let d=Math.hypot(dx,dy);if(d<18){if(d<.01){dx=Math.sin(k.phase-other.phase);dy=Math.cos(k.phase-other.phase);d=Math.hypot(dx,dy)||1;}const force=(18-d)/18;pushX+=(dx/d)*force*10;pushY+=(dy/d)*force*7;}}
+      if(!isLocked&&!isHunter){for(const other of rivals){if(other===k||other.cut)continue;const dx=k.position.x-other.position.x,dy=k.position.y-other.position.y,d=Math.hypot(dx,dy);if(d<18){const safeD=d<.01?1:d;const sx=d<.01?Math.sin(k.phase-other.phase):dx/safeD,sy=d<.01?Math.cos(k.phase-other.phase):dy/safeD;const force=(18-d)/18;pushX+=sx*force*10;pushY+=sy*force*7;}}}
       tx+=pushX;ty+=pushY;
       const sp=(k.aiSpeed||1)*(k.kind==='phantom'?12:k.kind==='aggressive'?9:k.kind==='dodge'?6:4.7)*(mode==='campaign'?levels[campaignLevel].wind:1);
-      const target=V(clamp(tx,-69,69),clamp(ty,23,82),k.baseZ+Math.sin(t*.6+k.phase)*4);
-      k.position.lerp(target,1-Math.exp(-dt*sp*.18));k.position.x+=windVector.x*dt*.42;k.position.y+=Math.sin(t*1.2+k.phase)*dt*.65;k.group.position.copy(k.position);updateKiteBend(k,t);setKiteString(k);
+      const target=V(clamp(tx,-78,78),clamp(ty,20,86),tz);
+      const followRate=isLocked?10:isHunter?8.0:sp*.18;
+      k.position.lerp(target,1-Math.exp(-dt*followRate));k.target.copy(target);if(!isHunter&&!isLocked){k.position.x+=windVector.x*dt*.42;k.position.y+=Math.sin(t*1.2+k.phase)*dt*.65;}
+      k.group.position.copy(k.position);updateKiteBend(k,t);setKiteString(k);
     }
   }
   function updateFightLink(point){const meter=$('meter'),line=$('fightLine'),dot=$('fightDot'),svg=$('fightLink');camera.updateMatrixWorld();
@@ -649,18 +716,16 @@
     line.setAttribute('x1',String(innerWidth*.5));line.setAttribute('y1',String(rect.top+8));line.setAttribute('x2',String(x2));line.setAttribute('y2',String(y2));dot.setAttribute('cx',String(x2));dot.setAttribute('cy',String(y2));svg.style.display='block';
   }
   function resetRivalFightProgress(k){if(!k||k.hits<=0)return;k.hits=0;k.hearts=3;drawKiteHearts(k);updateRivalHearts(k);}
-  function updateFight(dt){if(!player)return;
+  function updateFight(dt){
+    if(!player)return;
+    const crossingLimit=fightProximityThreshold();
     if(activeEncounter){
       const encounter=activeEncounter,k=encounter.rival;
       if(!k||k.cut){activeEncounter=null;hideFightUI();return;}
-      // Only the locked rival can keep this encounter alive; other nearby kites are ignored.
       const crossing=closestStringCrossing(player,k);
-      if(crossing.distance<2.7){encounter.lastCrossingAt=elapsed;k.lastFightCrossingAt=elapsed;encounter.crossingActive=true;encounter.point.copy(crossing.point);}
+      if(crossing.distance<=crossingLimit){encounter.lastCrossingAt=elapsed;k.lastFightCrossingAt=elapsed;encounter.crossingActive=true;encounter.point.copy(crossing.point);}
       else encounter.crossingActive=false;
-      if(elapsed-encounter.lastCrossingAt>=3){
-        // Progress is cleared only after a full three seconds without this rival's crossing.
-        resetRivalFightProgress(k);activeEncounter=null;hideFightUI();return;
-      }
+      if(elapsed-encounter.lastCrossingAt>=3){resetRivalFightProgress(k);activeEncounter=null;hideFightUI();return;}
       encounterTime+=dt;const previousAngle=encounterAngle;encounterAngle=(encounterAngle+dt*encounterSpeed)%360;
       if(Math.floor(encounterAngle/36)!==Math.floor(previousAngle/36))audio.tick();
       $('meterNeedle').style.transform=`rotate(${encounterAngle}deg)`;$('meter').style.display='block';$('bottomHint').style.display='none';
@@ -672,16 +737,21 @@
     $('meter').style.display='none';$('meter').style.opacity='1';$('fightLink').style.display='none';$('fightTargetStatus').classList.remove('show');if(running&&!paused)$('bottomHint').style.display='block';
     let best=null,bestD=Infinity;
     for(const k of rivals){
-      if(k.cut)continue;
-      const crossing=closestStringCrossing(player,k);
-      if(crossing.distance<2.7)k.lastFightCrossingAt=elapsed;
+      if(k.cut)continue;const crossing=closestStringCrossing(player,k);
+      if(crossing.distance<=crossingLimit)k.lastFightCrossingAt=elapsed;
       else if(k.hits>0&&elapsed-(Number.isFinite(k.lastFightCrossingAt)?k.lastFightCrossingAt:-Infinity)>=3)resetRivalFightProgress(k);
       if(k.encounterCooldown>0)continue;
       if(crossing.distance<bestD){bestD=crossing.distance;best={k,point:crossing.point};}
     }
-    if(best&&bestD<2.15)beginEncounter(best.k,best.point);
-    // Keep the early Pappu encounter as a fallback, but it is still target-locked and tap-gated by live crossing.
-    if(!activeEncounter&&elapsed>7&&elapsed<10){const pappu=rivals.find(k=>k.kind==='straight'&&!k.cut&&k.encounterCooldown<=0);if(pappu&&pappu.position.distanceTo(player.position)<18){const crossing=closestStringCrossing(player,pappu);if(crossing.distance<3.5)beginEncounter(pappu,crossing.point);}}
+    // The scheduled hunter has priority so clustered lines cannot steal the fight.
+    if(huntTarget&&!huntTarget.cut){const hc=closestStringCrossing(player,huntTarget);if(hc.distance<=crossingLimit){beginEncounter(huntTarget,hc.point);return;}}
+    if(best&&bestD<=crossingLimit){beginEncounter(best.k,best.point);return;}
+    // Absolute safety net: the first Pappu encounter is created before 8 seconds
+    // after the intro, even on extreme pointer positions or unusually slow devices.
+    if(!activeEncounter&&matchFightCount===0&&elapsed>=6.6){
+      const pappu=rivals.find(k=>k.kind==='straight'&&!k.cut&&k.encounterCooldown<=0);
+      if(pappu){const aim=hunterAimFor(player,pappu);pappu.position.copy(aim);pappu.group.position.copy(aim);setKiteString(pappu);huntTarget=pappu;lastHuntedRival=pappu;const forced=closestStringCrossing(player,pappu);beginEncounter(pappu,forced.point);}
+    }
   }
   function pointToStringDistance(point,k){let best=1e9;for(let i=0;i<=18;i++){const t=i/18;const p=V(lerp(k.position.x,k.anchor.x,t),lerp(k.position.y,k.anchor.y,t)-Math.sin(Math.PI*t)*2.5,lerp(k.position.z,k.anchor.z,t));best=Math.min(best,p.distanceTo(point));}return best;}
   function updateBirds(dt,t){for(const flock of birdFlocks){const g=flock.group;if(flock.escaped){g.position.y+=dt*8;g.position.x+=dt*flock.velocity.x*1.7;if(g.position.y>110){g.position.set(rand(-180,180),rand(32,65),rand(-190,-80));flock.escaped=false;}continue;}
@@ -693,40 +763,30 @@
     }}
   const labelWorld=V();
   function updateNameTags(){
-    if(!camera||!player)return;
-    camera.updateMatrixWorld();
+    if(!camera||!player)return;camera.updateMatrixWorld();
+    const projectLabel=(k)=>{
+      if(!k||!k.label||k.cut)return null;labelWorld.copy(k.position);labelWorld.y+=k.player?5.9:7.5;
+      const view=labelWorld.clone().applyMatrix4(camera.matrixWorldInverse);if(view.z>=-.15)return null;
+      const projected=labelWorld.clone().project(camera);if(projected.z < -1||projected.z>1)return null;
+      const x=(projected.x*.5+.5)*innerWidth,y=(-projected.y*.5+.5)*innerHeight-(k.player?22:25);
+      const w=k.label.offsetWidth||70,h=k.label.offsetHeight||26;
+      if(x<w*.5+4||x>innerWidth-w*.5-4||y<68||y>innerHeight-h*.5-6)return null;
+      return {k,el:k.label,x:clamp(x,w*.5+5,innerWidth-w*.5-5),y:clamp(y,78,innerHeight-h*.5-8),w,h};
+    };
+    if(!running||paused||ended||introActive){for(const k of [player,...rivals])if(k&&k.label)k.label.style.display='none';return;}
+    const playerEntry=projectLabel(player);player.label.style.display=playerEntry?'block':'none';
+    if(playerEntry){player.label.style.left=`${playerEntry.x}px`;player.label.style.top=`${playerEntry.y}px`;player.label.style.zIndex='12';}
     const entries=[];
-    for(const k of [player,...rivals]){
-      if(!k||!k.label)continue;
-      const el=k.label;
-      if(k.cut||!running||paused||ended||introActive){el.style.display='none';continue;}
-      labelWorld.copy(k.position);labelWorld.y+=k.player?8.1:7.5;
-      const view=labelWorld.clone().applyMatrix4(camera.matrixWorldInverse);
-      if(view.z>=-.15){el.style.display='none';continue;}
-      const projected=labelWorld.clone().project(camera);
-      if(projected.z < -1 || projected.z > 1){el.style.display='none';continue;}
-      const x=(projected.x*.5+.5)*innerWidth,y=(-projected.y*.5+.5)*innerHeight-26;
-      if(x<12||x>innerWidth-12||y<72||y>innerHeight-42){el.style.display='none';continue;}
-      el.style.display='block';
-      const w=el.offsetWidth||70,h=el.offsetHeight||26;
-      entries.push({k,el,x:clamp(x,w/2+5,innerWidth-w/2-5),y:clamp(y,82,innerHeight-h/2-8),w,h});
-    }
-    // Resolve only genuine horizontal overlaps, nudging the lower-priority pill down.
-    for(let pass=0;pass<7;pass++){
-      let changed=false;
-      for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){
-        const a=entries[i],b=entries[j];
-        const ox=(a.w+b.w)/2+8-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+6-Math.abs(a.y-b.y);
-        if(ox>0&&oy>0){const mover=a.k.player?b:b.k.player?a:(a.y<=b.y?b:a);mover.y=clamp(mover.y+oy+3,82,innerHeight-mover.h/2-8);changed=true;}
-      }
-      if(!changed)break;
-    }
+    for(const k of rivals){if(!k.label)continue;const entry=projectLabel(k);if(!entry){k.label.style.display='none';continue;}k.label.style.display='block';k.label.style.zIndex='5';entries.push(entry);}
+    // Move rival labels away from YOU first; the player label stays physically attached.
+    if(playerEntry){for(const e of entries){const ox=(e.w+playerEntry.w)/2+12-Math.abs(e.x-playerEntry.x),oy=(e.h+playerEntry.h)/2+8-Math.abs(e.y-playerEntry.y);if(ox>0&&oy>0){const left=playerEntry.x-(playerEntry.w+e.w)/2-12,right=playerEntry.x+(playerEntry.w+e.w)/2+12;const canLeft=left>=e.w/2+5,canRight=right<=innerWidth-e.w/2-5;const target=canLeft&&canRight?(Math.abs(e.x-left)<Math.abs(e.x-right)?right:left):canLeft?left:canRight?right:e.x;e.x=clamp(target,e.w/2+5,innerWidth-e.w/2-5);}}}
+    for(let pass=0;pass<6;pass++){let changed=false;for(let i=0;i<entries.length;i++)for(let j=i+1;j<entries.length;j++){const a=entries[i],b=entries[j],ox=(a.w+b.w)/2+8-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+6-Math.abs(a.y-b.y);if(ox>0&&oy>0){const mover=a.y<=b.y?b:a;mover.y=clamp(mover.y+oy+3,78,innerHeight-mover.h/2-8);changed=true;}}if(!changed)break;}
     for(const e of entries){e.el.style.left=`${e.x}px`;e.el.style.top=`${e.y}px`;}
   }
   function updateArrow(){if(!player||!rivals.length){$('edgeArrow').style.display='none';return;}let nearest=null,best=Infinity;for(const k of rivals){if(k.cut)continue;const d=player.position.distanceToSquared(k.position);if(d<best){best=d;nearest=k;}}if(!nearest){$('edgeArrow').style.display='none';return;}tmpProject.copy(nearest.position).project(camera);const sx=(tmpProject.x*.5+.5)*innerWidth,sy=(-tmpProject.y*.5+.5)*innerHeight;const dx=sx-innerWidth/2,dy=sy-innerHeight/2;const len=Math.hypot(dx,dy)||1;const x=innerWidth/2+dx/len*(Math.min(innerWidth,innerHeight)*.43),y=innerHeight/2+dy/len*(Math.min(innerWidth,innerHeight)*.43);$('edgeArrow').style.display='block';$('edgeArrow').style.left=clamp(x,24,innerWidth-24)+'px';$('edgeArrow').style.top=clamp(y,55,innerHeight-30)+'px';$('edgeArrow').style.transform=`translate(-50%,-50%) rotate(${Math.atan2(dy,dx)*180/Math.PI+90}deg)`;}
-  function updateCamera(dt,t){if(!player)return;if(introActive){const p=clamp(introElapsed/4,0,1),e=p*p*(3-2*p);camera.position.lerpVectors(introCameraFrom,introCameraTo,e);cameraLook.lerpVectors(introLookFrom,introLookTo,e);camera.fov=lerp(64,56,e);camera.updateProjectionMatrix();camera.lookAt(cameraLook);return;}const kite=player.position;cameraDesired.set(kite.x*.52,kite.y-8,kite.z+34);camera.position.lerp(cameraDesired,1-Math.exp(-dt*2.2));cameraLook.set(kite.x*.2,kite.y+5,kite.z-32);cameraLook.x+=Math.sin(t*.32)*1.5;cameraLook.y+=Math.sin(t*.7)*.65;
+  function updateCamera(dt,t){if(!player)return;if(introActive){const p=clamp(introElapsed/4,0,1),e=p*p*(3-2*p);camera.position.lerpVectors(introCameraFrom,introCameraTo,e);cameraLook.lerpVectors(introLookFrom,introLookTo,e);camera.fov=lerp(64,56,e);camera.updateProjectionMatrix();camera.lookAt(cameraLook);return;}const kite=player.position;cameraDesired.set(kite.x*.48,kite.y-10,kite.z+36);camera.position.lerp(cameraDesired,1-Math.exp(-dt*2.2));cameraLook.set(kite.x*.18,kite.y+9,kite.z-31);cameraLook.x+=Math.sin(t*.32)*1.5;cameraLook.y+=Math.sin(t*.7)*.65;
     const zoomActive=performance.now()<cutZoomUntil;if(zoomActive){const strength=clamp((cutZoomUntil-performance.now())/820,0,1);cameraLook.lerp(cutFocus,.22*strength);}
-    const targetFov=zoomActive?47:(innerWidth<innerHeight?62:56);camera.fov=lerp(camera.fov,targetFov,1-Math.exp(-dt*5));camera.updateProjectionMatrix();camera.lookAt(cameraLook);camera.rotation.z=lerp(camera.rotation.z,-pointerX*.018,dt*1.8);}
+    const targetFov=zoomActive?47:(innerWidth<innerHeight?64:57);camera.fov=lerp(camera.fov,targetFov,1-Math.exp(-dt*5));camera.updateProjectionMatrix();camera.lookAt(cameraLook);camera.rotation.z=lerp(camera.rotation.z,-pointerX*.018,dt*1.8);}
   function updateMatch(dt){if(!running||paused||ended)return;
     if(introActive){introElapsed+=dt;if(introElapsed>=4)finishIntro();return;}
     if(performance.now()<slowMoUntil)dt*=.35;
