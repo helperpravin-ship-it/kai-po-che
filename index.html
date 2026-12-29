@@ -45,6 +45,10 @@
     #edgeArrow{position:fixed;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);font-size:30px;color:#fff1b5;text-shadow:0 0 14px #ff6b36,0 2px 5px #2e203d;pointer-events:none;display:none}
     #toast{position:fixed;z-index:12;left:50%;top:max(18px,env(safe-area-inset-top));transform:translate(-50%,-12px);opacity:0;pointer-events:none;padding:10px 18px;border-radius:30px;background:rgba(35,24,48,.92);border:1px solid #ffe7ad66;color:#fff1d1;font-weight:800;letter-spacing:.4px;box-shadow:0 8px 30px #281a3670;transition:opacity .25s,transform .25s;white-space:nowrap;font-size:13px}
     #toast.show{opacity:1;transform:translate(-50%,0)}
+    #fightTargetStatus{position:fixed;z-index:11;left:50%;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 146px);transform:translateX(-50%);display:none;align-items:center;gap:9px;padding:7px 13px;border-radius:999px;background:rgba(34,24,43,.94);border:1px solid rgba(255,222,158,.72);box-shadow:0 5px 18px #160f25a8;color:#fff2d6;font:900 12px/1 system-ui,sans-serif;letter-spacing:.7px;white-space:nowrap;pointer-events:none}
+    #fightTargetStatus.show{display:flex}
+    #fightTargetStatus .targetHearts{color:#ff8586;font-size:16px;letter-spacing:2px;text-shadow:0 0 9px #ff536b66}
+    #fightTargetStatus .targetName{color:#ffe09a}
     #meter{position:fixed;z-index:10;left:50%;bottom:max(22px,env(safe-area-inset-bottom));top:auto;transform:translateX(-50%);width:138px;height:138px;margin:0;border-radius:50%;display:none;pointer-events:auto;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 8px 20px #1e142faa);animation:meterPop .22s ease-out}
     #meter.shake{animation:meterShake .32s ease-in-out}
     @keyframes meterShake{0%,100%{transform:translateX(-50%)}18%{transform:translateX(calc(-50% - 8px))}36%{transform:translateX(calc(-50% + 7px))}54%{transform:translateX(calc(-50% - 5px))}72%{transform:translateX(calc(-50% + 3px))}}
@@ -91,9 +95,9 @@
     #pauseCurtain{display:none;position:fixed;z-index:24;inset:0;background:#170f28a8;backdrop-filter:blur(8px);align-items:center;justify-content:center}.pauseCard{background:#302641;border:1px solid #fff2d64c;padding:25px 40px;border-radius:20px;text-align:center}.pauseCard h2{font:800 34px 'Baloo 2';margin:0 0 12px}
     #bottomHint{position:fixed;z-index:5;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);pointer-events:none;border:1px solid #fff4d52e;background:#271e3980;backdrop-filter:blur(9px);padding:7px 13px;border-radius:20px;color:#fff0d4;font-size:10px;font-weight:800;white-space:nowrap}
     #bottomHint span{color:#ffd078}
-    @media(max-width:650px){#meter{width:132px;height:132px;bottom:max(16px,env(safe-area-inset-bottom))}#meterNeedle{height:55px;transform-origin:50% 54px}#topRight{top:10px;right:8px;gap:4px;align-items:center}#statusRow{gap:3px}.pill{padding:6px 7px;font-size:10px}#windText{display:none}#windBadge{min-width:29px;padding:5px 6px;text-align:center}#windArrow{font-size:15px;margin:0}#coinBadge{display:none}#goalBox{top:10px;left:8px;padding:9px 11px;min-width:134px}#goalLabel{font-size:20px}#goalSub{font-size:9px}#timer{font-size:19px;min-width:58px}.iconBtn{width:34px;height:34px}#bottomHint{font-size:9px;bottom:9px}.panel{padding:18px 14px;border-radius:21px}#tutorial{gap:5px}.teachCard{min-height:106px;padding:8px 4px}.teachArt{font-size:27px;height:38px}.teachCard b{font-size:10px}.teachCard small{font-size:8px}.shopItems{gap:4px}.shopItem{font-size:8px;padding:6px 2px}#levelPicker{gap:5px}.levelBtn{font-size:9px;padding:7px 5px}}
+    @media(max-width:650px){#fightTargetStatus{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 140px);font-size:11px;padding:6px 11px}#meter{width:132px;height:132px;bottom:max(16px,env(safe-area-inset-bottom))}#meterNeedle{height:55px;transform-origin:50% 54px}#topRight{top:10px;right:8px;gap:4px;align-items:center}#statusRow{gap:3px}.pill{padding:6px 7px;font-size:10px}#windText{display:none}#windBadge{min-width:29px;padding:5px 6px;text-align:center}#windArrow{font-size:15px;margin:0}#coinBadge{display:none}#goalBox{top:10px;left:8px;padding:9px 11px;min-width:134px}#goalLabel{font-size:20px}#goalSub{font-size:9px}#timer{font-size:19px;min-width:58px}.iconBtn{width:34px;height:34px}#bottomHint{font-size:9px;bottom:9px}.panel{padding:18px 14px;border-radius:21px}#tutorial{gap:5px}.teachCard{min-height:106px;padding:8px 4px}.teachArt{font-size:27px;height:38px}.teachCard b{font-size:10px}.teachCard small{font-size:8px}.shopItems{gap:4px}.shopItem{font-size:8px;padding:6px 2px}#levelPicker{gap:5px}.levelBtn{font-size:9px;padding:7px 5px}}
     @media(max-width:360px){#goalBox{min-width:100px;padding:7px 8px}#goalLabel{font-size:17px}#goalSub{font-size:8px;letter-spacing:1px}#timer{min-width:52px;font-size:18px}#topRight{gap:3px}.iconBtn{width:30px;height:32px}#windBadge{min-width:25px;padding:5px 4px}#scoreBadge{padding:5px 6px;font-size:9px}}
-    @media(max-height:600px) and (orientation:landscape){#meter{width:108px;height:108px;bottom:10px}#meterNeedle{height:40px;transform-origin:50% 39px}#front{padding:8px}.panel{max-height:98dvh;padding:13px 20px}h1{font-size:44px}.tagline{margin:7px 0 10px}#tutorial{margin:8px auto 10px}.teachCard{min-height:86px}.teachArt{height:30px;font-size:25px}.teachCard small{display:none}#shop{margin-top:9px;padding-top:8px}.fineprint{margin-top:7px}}
+    @media(max-height:600px) and (orientation:landscape){#fightTargetStatus{bottom:128px;padding:5px 10px;font-size:10px}#meter{width:108px;height:108px;bottom:10px}#meterNeedle{height:40px;transform-origin:50% 39px}#front{padding:8px}.panel{max-height:98dvh;padding:13px 20px}h1{font-size:44px}.tagline{margin:7px 0 10px}#tutorial{margin:8px auto 10px}.teachCard{min-height:86px}.teachArt{height:30px;font-size:25px}.teachCard small{display:none}#shop{margin-top:9px;padding-top:8px}.fineprint{margin-top:7px}}
   </style>
   <script type="importmap">
   {
@@ -115,6 +119,7 @@
   <svg id="fightLink" aria-hidden="true"><line id="fightLine" x1="0" y1="0" x2="0" y2="0"></line><circle id="fightDot" cx="0" cy="0" r="6"></circle></svg>
   <div id="cutCelebration" aria-hidden="true"><div id="cutHeadline">KAI PO CHE!</div></div>
   <div id="matchIntro" aria-label="Match introduction"><div id="introCopy"><div id="introKicker">UTTARAYAN EVENING</div><div id="introTitle">Uttarayan Evening - Pune</div><div id="introSkip">TAP ANYWHERE TO SKIP</div></div></div>
+  <div id="fightTargetStatus" aria-live="polite"><span class="targetName"></span><span class="targetHearts"></span></div>
   <div id="meter" aria-label="Tap when the needle is in the green"><div id="meterRing"></div><div id="meterNeedle"></div><div id="meterCenter"><strong>TAP!</strong><small>HIT THE GREEN</small></div></div>
 
   <div id="front">
@@ -374,7 +379,7 @@
     scene.add(group);
     group.scale.setScalar(player?1.28:1.14);
     if(player){rods.forEach(m=>m.renderOrder=29);bows.forEach(m=>m.renderOrder=31);}
-    const kite={name,design,player,group,face,faceGeo,outline,tail,bows,string,stringGeo,stringMat,anchor,label,glow,heartsCanvas,heartsCtx,heartsTexture,heartsSprite,position:V(),velocity:V(),target:V(),hearts:3,hits:0,cut:false,cutAt:0,phase:rand(0,6),active:true,baseZ:player?-28:rand(-42,-24),startX:0,encounterCooldown:0};
+    const kite={name,design,player,group,face,faceGeo,outline,tail,bows,string,stringGeo,stringMat,anchor,label,glow,heartsCanvas,heartsCtx,heartsTexture,heartsSprite,position:V(),velocity:V(),target:V(),hearts:3,hits:0,lastFightCrossingAt:-Infinity,formationOffsetX:0,formationOffsetY:0,cut:false,cutAt:0,phase:rand(0,6),active:true,baseZ:player?-28:rand(-42,-24),startX:0,encounterCooldown:0};
     drawKiteHearts(kite);return kite;
   }
   function drawKiteHearts(k){const c=k.heartsCtx;c.clearRect(0,0,144,36);for(let i=0;i<(k.maxHits||3);i++){const x=25+i*47,y=18,s=11;c.fillStyle=i<k.hearts?'#ff7477':'rgba(126,111,126,.65)';c.beginPath();c.moveTo(x,y+s*.9);c.bezierCurveTo(x-s*1.4,y-s*.15,x-s*.8,y-s*1.4,x,y-s*.35);c.bezierCurveTo(x+s*.8,y-s*1.4,x+s*1.4,y-s*.15,x,y+s*.9);c.fill();}k.heartsTexture.needsUpdate=true;}
@@ -422,9 +427,9 @@
     {name:'Night Festival',place:'NIGHT FESTIVAL',goal:4,wind:1.4,phantom:true}
   ];
   let mode='sunset',campaignLevel=0,matchDuration=90,elapsed=0,timeLeft=90,running=false,paused=false,ended=false;
-  let player=null,rivals=[],kites=[],score=0,cuts=0,playerHearts=3,windIndex=0,windVector=V(1,0,.25),lastWindChange=0;
+  let player=null,rivals=[],fallingKites=[],kites=[],score=0,cuts=0,playerHearts=3,windIndex=0,windVector=V(1,0,.25),lastWindChange=0;
   let activeEncounter=null,encounterAngle=0,encounterSpeed=230,encounterTime=0,lastFightTapAt=0,matchFightCount=0,lastToast=0,toastTimer=null,earnedCoins=0,matchSeed=dateSeed;
-  let comboCount=0,lastCutAt=-Infinity,introActive=false,introElapsed=0;
+  let comboCount=0,lastCutAt=-Infinity,introActive=false,introElapsed=0,phantomSpawned=false;
   let dailyStreak=Number(saveData.dailyStreak)||0;
   const windNames=['WEST','SOUTH-WEST','SOUTH','EAST','NORTH-EAST','NORTH','NORTH-WEST','CALM'];
   const goalCount=()=>mode==='campaign'?levels[campaignLevel].goal:3;
@@ -442,26 +447,31 @@
   updateModeUI();updateLevelPicker();updateShop();
 
   function removeKite(k){scene.remove(k.group);scene.remove(k.string);if(k.label&&k.label.remove)k.label.remove();}
-  function spawnRivals(){rivals.forEach(removeKite);rivals=[];kites=[];
+  function spawnRivals(){rivals.forEach(removeKite);fallingKites.forEach(removeKite);rivals=[];fallingKites=[];kites=[];
     const palette=[
-      {name:'Pappu',design:{id:'pappu',name:'Pappu',color:0xf3222e,accent:0xffe12b,pattern:'stripe'},x:-40,y:34,z:-35,kind:'straight',speed:1},
-      {name:'Chikki Aunty',design:{id:'chikki',name:'Chikki',color:0xe90087,accent:0xffe34e,pattern:'sun'},x:44,y:42,z:-42,kind:'dodge',speed:1.15},
-      {name:'Raju Bhai',design:{id:'raju',name:'Raju',color:0x08ad58,accent:0xffe52c,pattern:'eye'},x:52,y:55,z:-30,kind:'aggressive',speed:1.35}
+      {name:'Pappu',design:{id:'pappu',name:'Pappu',color:0xf3222e,accent:0xffe12b,pattern:'stripe'},x:-48,y:34,z:-35,kind:'straight',speed:1},
+      {name:'Chikki Aunty',design:{id:'chikki',name:'Chikki',color:0xe90087,accent:0xffe34e,pattern:'sun'},x:2,y:48,z:-50,kind:'dodge',speed:1.15},
+      {name:'Raju Bhai',design:{id:'raju',name:'Raju',color:0x08ad58,accent:0xffe52c,pattern:'eye'},x:48,y:61,z:-30,kind:'aggressive',speed:1.35}
     ];
     const count=mode==='campaign'&&campaignLevel===0?2:3;
-    palette.slice(0,count).forEach((r,i)=>{const k=createKite(r.name,r.design,false);k.kind=r.kind;k.aiSpeed=r.speed;k.position.set(r.x,r.y,r.z);k.group.position.copy(k.position);k.startX=r.x;k.target.copy(k.position);k.anchor.set((i-1)*25,roofY+1.4,10+Math.abs(i-1)*6);kites.push(k);rivals.push(k);});
+    palette.slice(0,count).forEach((r,i)=>{const k=createKite(r.name,r.design,false);k.kind=r.kind;k.aiSpeed=r.speed;k.formationOffsetX=r.kind==='straight'?-18:r.kind==='dodge'?18:0;k.formationOffsetY=r.kind==='straight'?2:r.kind==='dodge'?12:21;k.position.set(r.x,r.y,r.z);k.group.position.copy(k.position);k.startX=r.x;k.target.copy(k.position);k.anchor.set((i-1)*25,roofY+1.4,10+Math.abs(i-1)*6);kites.push(k);rivals.push(k);});
     if(!player){player=createKite('YOU',currentDesign(),true);}else{removeKite(player);player=createKite('YOU',currentDesign(),true);}
     player.position.set(0,41,-30);player.group.position.copy(player.position);player.target.set(0,42,-30);player.anchor.set(0,roofY+1.7,5);playerHearts=3;
     kites.push(player);renderRivalPanel();updatePlayerHearts();
   }
   function renderRivalPanel(){const box=$('rivalPanel');box.innerHTML='';rivals.forEach(k=>{const line=document.createElement('div');line.className='rivalLine';line.dataset.name=k.name;const n=document.createElement('span');n.className='rivalName';n.textContent=k.name;const h=document.createElement('span');h.className='hearts';h.innerHTML=Array.from({length:k.maxHits||3},(_,i)=>`<i class="heart ${i>=k.hearts?'off':''}"></i>`).join('');line.append(n,h);box.appendChild(line);});}
   function updateRivalHearts(k){const row=[...$('rivalPanel').children].find(x=>x.dataset.name===k.name);if(row){row.querySelector('.hearts').innerHTML=Array.from({length:k.maxHits||3},(_,i)=>`<i class="heart ${i>=k.hearts?'off':''}"></i>`).join('');}}
+  function updateFightTargetStatus(k){const box=$('fightTargetStatus');if(!k){box.classList.remove('show');return;}const done=clamp(Number(k.hits)||0,0,3);box.querySelector('.targetName').textContent=k.name.toUpperCase();box.querySelector('.targetHearts').textContent='♥'.repeat(3-done)+'♡'.repeat(done);box.classList.add('show');}
+  // A green tap always advances this one locked rival. Hearts are a display derived from hits.
+  function recordLockedGreenHit(encounter){if(!encounter||!encounter.rival||encounter.rival.cut||encounter.cutTriggered)return false;const target=encounter.rival;target.hits=clamp((Number(target.hits)||0)+1,0,3);target.hearts=3-target.hits;encounter.hitCount=target.hits;if(target.hits>=3){encounter.cutTriggered=true;return true;}return false;}
+  // Quiet startup self-check: exercise the exact hit function used by live fights.
+  (function fightCutSelfCheck(){const rival={hits:0,hearts:3,cut:false};const encounter={rival,hitCount:0,cutTriggered:false};let cutFires=0;for(let i=0;i<3;i++){if(recordLockedGreenHit(encounter)){cutFires++;rival.cut=true;}}if(cutFires!==1||rival.hits!==3||rival.hearts!==0||!rival.cut)throw new Error('KAI PO CHE fight self-check failed');})();
   function updatePlayerHearts(){$('playerHearts').innerHTML=Array.from({length:3},(_,i)=>`<i class="bigHeart ${i>=playerHearts?'off':''}"></i>`).join('');if(player){player.hearts=playerHearts;drawKiteHearts(player);}}
   function startMatch(){
     audio.init();if(audio.ctx&&audio.ctx.state==='suspended')audio.ctx.resume();
     if(mode==='daily')random=mulberry32(dateSeed);else if(mode==='campaign')random=mulberry32(4400+campaignLevel*977+dateSeed%997);else random=Math.random;
     matchSeed=mode==='daily'?dateSeed:Math.floor(Math.random()*999999);
-    elapsed=0;timeLeft=90;score=0;cuts=0;earnedCoins=0;playerHearts=3;windIndex=0;windVector.set(1,0,.25);lastWindChange=0;activeEncounter=null;lastFightTapAt=0;matchFightCount=0;comboCount=0;lastCutAt=-Infinity;ended=false;paused=false;running=true;fastBeat=false;finalBeat=false;introActive=true;introElapsed=0;slowMoUntil=0;cutZoomUntil=0;
+    elapsed=0;timeLeft=90;score=0;cuts=0;earnedCoins=0;playerHearts=3;windIndex=0;windVector.set(1,0,.25);lastWindChange=0;activeEncounter=null;lastFightTapAt=0;matchFightCount=0;comboCount=0;lastCutAt=-Infinity;phantomSpawned=false;ended=false;paused=false;running=true;fastBeat=false;finalBeat=false;introActive=true;introElapsed=0;slowMoUntil=0;cutZoomUntil=0;
     $('front').style.display='none';$('end').style.display='none';$('pauseCurtain').style.display='none';$('meter').style.display='none';$('goalSub').textContent=mode==='campaign'?levels[campaignLevel].place:'BEFORE SUNSET';
     $('matchIntro').classList.add('show');$('introTitle').textContent=`Uttarayan Evening - ${mode==='campaign'?levels[campaignLevel].name:'Pune'}`;$('bottomHint').style.display='none';$('duskTint').style.opacity='0';
     spawnRivals();updateHUD();showToast('Get ready to fly!');audio.setTempo(650);
@@ -476,41 +486,48 @@
   function addScore(n){score=Math.max(0,score+n);}
   function addCoins(n){earnedCoins+=n;saveData.coins+=n;safeSave();$('coinText').textContent=saveData.coins;$('shopCoins').textContent=saveData.coins;}
   function closestStringCrossing(a,b){let best=Infinity,pa=null,pb=null;const samples=13;for(let i=0;i<=samples;i++){const t=i/samples;const p=V(lerp(a.position.x,a.anchor.x,t),lerp(a.position.y,a.anchor.y,t)-Math.sin(Math.PI*t)*(a.player?2.8:2.1),lerp(a.position.z,a.anchor.z,t)+Math.sin(Math.PI*t)*.7);for(let j=0;j<=samples;j++){const u=j/samples;const q=V(lerp(b.position.x,b.anchor.x,u),lerp(b.position.y,b.anchor.y,u)-Math.sin(Math.PI*u)*2.1,lerp(b.position.z,b.anchor.z,u)+Math.sin(Math.PI*u)*.7);const d=p.distanceToSquared(q);if(d<best){best=d;pa=p;pb=q;}}}return {distance:Math.sqrt(best),point:pa&&pb?pa.clone().add(pb).multiplyScalar(.5):a.position.clone().lerp(b.position,.5)};}
+  function hideFightUI(){
+    $('meter').style.display='none';$('meter').style.opacity='1';$('fightLink').style.display='none';$('fightTargetStatus').classList.remove('show');$('meter').classList.remove('first-fight');
+  }
   function beginEncounter(k,point){
     if(activeEncounter||k.cut||k.encounterCooldown>0||introActive)return;
     const isFirst=matchFightCount===0;matchFightCount++;
     const zoneStart=isFirst?24:65,zoneEnd=isFirst?158:120;
-    activeEncounter={rival:k,point:point.clone(),isFirst,zoneStart,zoneEnd,missesInRow:0,startedAt:elapsed};
+    // Rejoining this rival within the three-second grace period keeps its existing hits.
+    k.hits=clamp(Number(k.hits)||0,0,3);k.hearts=3-k.hits;k.lastFightCrossingAt=elapsed;
+    activeEncounter={rival:k,point:point.clone(),isFirst,zoneStart,zoneEnd,missesInRow:0,startedAt:elapsed,lastCrossingAt:elapsed,crossingActive:true,hitCount:k.hits,cutTriggered:false};
     encounterAngle=0;encounterTime=0;lastFightTapAt=0;
-    // The first duel is deliberately forgiving: a slow needle and a very broad green window.
+    // First duel stays generous; later duels use the regular timing window.
     encounterSpeed=isFirst?145:(k.kind==='phantom'?340:230);
     $('meter').style.setProperty('--zone-start',`${zoneStart}deg`);$('meter').style.setProperty('--zone-end',`${zoneEnd}deg`);
     $('meter').classList.toggle('first-fight',isFirst);$('meter').classList.remove('shake');
-    $('meterCenter small').textContent=isFirst?'FIRST FIGHT · EASY':'HIT THE GREEN';
-    $('meter').style.display='block';audio.tick();showToast(isFirst?'FIRST STRING FIGHT · TAKE YOUR TIME!':`STRING CROSSED · ${k.name.toUpperCase()}!`);
+    $('meterCenter strong').textContent='TAP!';$('meterCenter small').textContent=isFirst?'FIRST FIGHT · EASY':'HIT THE GREEN';
+    $('meter').style.display='block';updateFightTargetStatus(k);audio.tick();showToast(isFirst?'FIRST STRING FIGHT · TAKE YOUR TIME!':`STRING CROSSED · ${k.name.toUpperCase()}!`);
   }
   function resolveTap(){
-    if(!running||paused||ended||introActive||!activeEncounter||$('meter').style.display!=='block')return;
+    if(!running||paused||ended||introActive||!activeEncounter||!activeEncounter.crossingActive||$('meter').style.display!=='block')return;
     const now=performance.now();if(now-lastFightTapAt<400)return;lastFightTapAt=now;
-    const encounter=activeEncounter,k=encounter.rival;if(!k||k.cut){activeEncounter=null;$('meter').style.display='none';$('fightLink').style.display='none';return;}
+    const encounter=activeEncounter,k=encounter.rival;if(!k||k.cut){activeEncounter=null;hideFightUI();return;}
     const a=((encounterAngle%360)+360)%360,good=a>=encounter.zoneStart&&a<=encounter.zoneEnd;
     if(good){
-      encounter.missesInRow=0;k.hearts=Math.max(0,k.hearts-1);k.hits++;drawKiteHearts(k);addScore(k.kind==='phantom'?180:100);audio.hit();updateRivalHearts(k);
-      $('meterCenter strong').textContent=k.hearts===0?'CUT!':'NICE!';$('meterCenter small').textContent=k.hearts===0?'STRING SNAPPED':'KEEP GOING';
-      if(k.hearts===0){cutRival(k);return;}
-      showToast('NICE HIT! KEEP THE PRESSURE ON');
-      setTimeout(()=>{if(activeEncounter===encounter){$('meterCenter strong').textContent='TAP!';$('meterCenter small').textContent=encounter.isFirst?'FIRST FIGHT · EASY':'HIT THE GREEN';}},520);
+      encounter.missesInRow=0;
+      const finalHit=recordLockedGreenHit(encounter);
+      drawKiteHearts(k);updateRivalHearts(k);updateFightTargetStatus(k);
+      addScore(k.kind==='phantom'?180:100);audio.hit();
+      $('meterCenter strong').textContent=finalHit?'CUT!':'NICE!';$('meterCenter small').textContent=finalHit?'STRING SNAPPED':`${k.hits}/3 · KEEP GOING`;
+      if(finalHit){cutRival(k);return;}
+      showToast(`NICE HIT · ${k.name.toUpperCase()} ${k.hits}/3`);
+      setTimeout(()=>{if(activeEncounter===encounter){$('meterCenter strong').textContent=encounter.crossingActive?'TAP!':'WAIT';$('meterCenter small').textContent=encounter.crossingActive?(encounter.isFirst?'FIRST FIGHT · EASY':'HIT THE GREEN'):'STRINGS APART · STAY CLOSE';}},520);
     }else{
       encounter.missesInRow++;
       audio.miss();$('meter').classList.remove('shake');void $('meter').offsetWidth;$('meter').classList.add('shake');
-      if(encounter.missesInRow===1){$('meterCenter strong').textContent='SO CLOSE!';$('meterCenter small').textContent='TRY AGAIN · NO HEART LOST';showToast('SO CLOSE! TRY THE NEXT GREEN');setTimeout(()=>{if(activeEncounter===encounter){$('meterCenter strong').textContent='TAP!';$('meterCenter small').textContent=encounter.isFirst?'FIRST FIGHT · EASY':'HIT THE GREEN';}},650);return;}
+      if(encounter.missesInRow===1){$('meterCenter strong').textContent='SO CLOSE!';$('meterCenter small').textContent='TRY AGAIN · NO HEART LOST';showToast('SO CLOSE! TRY THE NEXT GREEN');setTimeout(()=>{if(activeEncounter===encounter){$('meterCenter strong').textContent=encounter.crossingActive?'TAP!':'WAIT';$('meterCenter small').textContent=encounter.crossingActive?(encounter.isFirst?'FIRST FIGHT · EASY':'HIT THE GREEN'):'STRINGS APART · STAY CLOSE';}},650);return;}
       encounter.missesInRow=0;playerHearts=Math.max(0,playerHearts-1);updatePlayerHearts();addScore(-10);showToast('SECOND MISS · ONE HEART LOST');
-      if(playerHearts<=0){activeEncounter=null;endMatch(false,'Your string ran out of hearts.');return;}
-      $('meterCenter strong').textContent='BREATHE!';$('meterCenter small').textContent='ONE HEART LOST · KEEP TRYING';
-      setTimeout(()=>{if(activeEncounter===encounter){$('meterCenter strong').textContent='TAP!';$('meterCenter small').textContent=encounter.isFirst?'FIRST FIGHT · EASY':'HIT THE GREEN';}},700);
+      if(playerHearts<=0){activeEncounter=null;hideFightUI();endMatch(false,'Your string ran out of hearts.');return;}
+      // Two consecutive misses ends this lock, but rival progress survives until 3s without a crossing.
+      k.lastFightCrossingAt=encounter.lastCrossingAt; k.encounterCooldown=.65; activeEncounter=null;hideFightUI();
+      return;
     }
-    // The crossing remains active until the rival is cut; every attempt is judged against the live needle.
-    if(activeEncounter===encounter)$('meter').classList.remove('shake');
   }
   $('meter').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();resolveTap();},{passive:false});
   window.addEventListener('pointerdown',e=>{if(activeEncounter&&$('meter').style.display==='block'&&!$('meter').contains(e.target)&&!e.target.closest('button'))resolveTap();});
@@ -520,8 +537,11 @@
     wrap.classList.remove('show');void wrap.offsetWidth;wrap.classList.add('show');clearTimeout(celebrationTimer);celebrationTimer=setTimeout(()=>{wrap.classList.remove('show');wrap.innerHTML='';},1450);
   }
   function cutRival(k){
-    if(k.cut)return;k.cut=true;k.cutAt=elapsed;k.stringMat.opacity=.72;k.stringMat.color.setHex(0x261b2b);k.velocity.set(rand(-3,3),-2,rand(-2,2));
-    if(activeEncounter&&activeEncounter.rival===k){activeEncounter=null;$('meter').style.display='none';$('fightLink').style.display='none';$('meter').classList.remove('first-fight');}
+    if(!k||k.cut)return;k.cut=true;k.cutAt=elapsed;k.hits=3;k.hearts=0;drawKiteHearts(k);k.stringMat.opacity=.72;k.stringMat.color.setHex(0x261b2b);k.velocity.set(rand(-3,3),-2,rand(-2,2));
+    if(activeEncounter&&activeEncounter.rival===k){activeEncounter=null;hideFightUI();}
+    // Remove the target from future crossing selection, while keeping it alive for its fall animation.
+    rivals=rivals.filter(r=>r!==k);fallingKites.push(k);
+    const row=[...$('rivalPanel').children].find(x=>x.dataset.name===k.name);if(row)row.remove();
     // Cutting a rival rewards survival: restore one string heart, up to the three-heart cap.
     const oldHearts=playerHearts;playerHearts=Math.min(3,playerHearts+1);if(playerHearts!==oldHearts)updatePlayerHearts();
     comboCount=(elapsed-lastCutAt<=10)?comboCount+1:1;lastCutAt=elapsed;
@@ -530,13 +550,11 @@
     // 0.6s slow-motion beat, camera punch-in, paper confetti, golden shout and loose-string tumble.
     slowMoUntil=performance.now()+600;cutZoomUntil=performance.now()+960;cutFocus.copy(k.position);celebrateCut(comboCount);
     showToast(comboCount>1?`COMBO x${comboCount}! KAI PO CHE! 🪁`:'KAI PO CHE! 🪁');
-    if(k.label)k.label.style.display='none';
-    const row=[...$('rivalPanel').children].find(x=>x.dataset.name===k.name);if(row)row.style.opacity='.35';
     if(mode==='campaign'&&cuts>=goalCount()){setTimeout(()=>{if(running&&!ended)endMatch(true,'Rooftop cleared! A new sky awaits.');},1050);}
   }
   let slowMoUntil=0,fastBeat=false,finalBeat=false;
 
-  function endMatch(won,reason='Sunset!'){if(ended)return;ended=true;running=false;paused=false;introActive=false;$('matchIntro').classList.remove('show');$('duskTint').style.opacity='0';activeEncounter=null;$('meter').style.display='none';$('fightLink').style.display='none';$('pauseCurtain').style.display='none';
+  function endMatch(won,reason='Sunset!'){if(ended)return;ended=true;running=false;paused=false;introActive=false;$('matchIntro').classList.remove('show');$('duskTint').style.opacity='0';activeEncounter=null;hideFightUI();$('pauseCurtain').style.display='none';
     const best=Math.max(Number(saveData.best)||0,score);saveData.best=best;let stars=0;const cleared=won||cuts>=goalCount();if(cleared){stars=1;if(score>=900)stars=2;if(playerHearts===3)stars=3;}
     if(mode==='campaign'&&stars>0){saveData.levelStars[campaignLevel]=Math.max(Number(saveData.levelStars[campaignLevel]||0),stars);}
     safeSave();const title=score>=1800?'KAI PO CHE LEGEND':score>=1000?'SKY CHAMPION':score>=450?'PATANGBAAZ':'GULLY ROOKIE';
@@ -547,7 +565,7 @@
   $('shareBtn').addEventListener('click',async()=>{const text=`I scored ${score} and cut ${cuts} kites in KAI PO CHE! Rooftop Kite Wars 🪁 ${mode==='daily'?`Today's Sky ${todayKey} · streak ${dailyStreak}`:'Can you beat my sky?'} Play your own round!`;
     try{await navigator.clipboard.writeText(text);showToast('SKY STORY COPIED!');}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('SKY STORY COPIED!');}catch(err){showToast('COPY NOT AVAILABLE ON THIS BROWSER');}ta.remove();}});
 
-  $('pauseBtn').addEventListener('click',()=>{if(!running||ended)return;paused=!paused;$('pauseCurtain').style.display=paused?'flex':'none';if(paused){$('meter').style.display='none';$('fightLink').style.display='none';}else if(activeEncounter)$('meter').style.display='block';});
+  $('pauseBtn').addEventListener('click',()=>{if(!running||ended)return;paused=!paused;$('pauseCurtain').style.display=paused?'flex':'none';if(paused){$('meter').style.display='none';$('fightLink').style.display='none';$('fightTargetStatus').classList.remove('show');}else if(activeEncounter){$('meter').style.display='block';updateFightTargetStatus(activeEncounter.rival);}});
   $('resumeBtn').addEventListener('click',()=>{paused=false;$('pauseCurtain').style.display='none';});
   $('muteBtn').addEventListener('click',()=>{const m=audio.toggle();$('muteBtn').textContent=m?'♪̸':'♫';});$('muteBtn').textContent=saveData.muted?'♪̸':'♫';
 
@@ -599,17 +617,30 @@
   function updateCityMotion(t){laundry.forEach(o=>{o.clothes.forEach((m,i)=>{m.rotation.z=Math.sin(t*3+o.phase+i)*.18+windVector.x*.055;m.rotation.y=windVector.z*.08;});});flags.forEach(o=>{o.flag.rotation.y=windVector.x*.27+Math.sin(t*4+o.phase)*.12;o.flag.rotation.z=windVector.z*.15;});wavingPeople.forEach(o=>{o.armPivot.rotation.z=-.72+Math.sin(t*5+o.phase)*.42+windVector.x*.08;});smoke.forEach(o=>{const a=o.line.geometry.attributes.position;for(let i=0;i<a.count;i++){const rise=i*.8;a.setXYZ(i,windVector.x*rise*.5+Math.sin(t+o.phase+i*.45)*.22,rise,windVector.z*rise*.5);}a.needsUpdate=true;o.line.material.opacity=.1+Math.sin(t+o.phase)*.035;});}
   const tmpProject=V();
   function updatePlayer(dt,t){if(!player)return;const desiredX=pointerX*44,desiredY=clamp(43-pointerY*18,25,67);player.target.set(desiredX,desiredY,-30+windVector.z*1.2);const follow=1-Math.exp(-dt*3.7);player.position.x=lerp(player.position.x,player.target.x+windVector.x*1.4,follow);player.position.y=lerp(player.position.y,player.target.y+Math.sin(t*1.3)*.6,follow);player.position.z=lerp(player.position.z,player.target.z,follow);player.group.position.copy(player.position);updateKiteBend(player,t);setKiteString(player);}
-  function updateRivals(dt,t){for(const k of rivals){if(k.cut){k.position.addScaledVector(k.velocity,dt);k.velocity.y-=9*dt;k.group.position.copy(k.position);k.group.rotation.z+=dt*2.6;k.group.rotation.x+=dt*1.6;k.anchor.x+=Math.sin(t*3+k.phase)*dt*1.1;k.anchor.y=Math.max(.4,k.anchor.y-dt*1.2);setKiteString(k);if(k.label)k.label.style.display='none';continue;}k.encounterCooldown=Math.max(0,k.encounterCooldown-dt);
+  function updateRivals(dt,t){
+    const all=[...rivals,...fallingKites];
+    for(const k of all){
+      if(k.cut){
+        k.position.addScaledVector(k.velocity,dt);k.velocity.y-=9*dt;k.group.position.copy(k.position);k.group.rotation.z+=dt*2.6;k.group.rotation.x+=dt*1.6;k.anchor.x+=Math.sin(t*3+k.phase)*dt*1.1;k.anchor.y=Math.max(.4,k.anchor.y-dt*1.2);setKiteString(k);if(k.label)k.label.style.display='none';
+        if(k.position.y < -18){removeKite(k);fallingKites=fallingKites.filter(f=>f!==k);kites=kites.filter(x=>x!==k);}
+        continue;
+      }
+      k.encounterCooldown=Math.max(0,k.encounterCooldown-dt);
       const p=player.position;let tx,ty;
-      if(k.kind==='straight'){tx=p.x-6+Math.sin(t*.55)*3;ty=p.y+3+Math.sin(t*.8)*2;}
-      else if(k.kind==='dodge'){tx=p.x+Math.sin(t*1.55+k.phase)*18;ty=p.y+Math.cos(t*1.3+k.phase)*11+5;}
-      else if(k.kind==='aggressive'){tx=p.x+Math.sin(t*1.2+k.phase)*7;ty=p.y+Math.cos(t*1.8+k.phase)*7;}
-      else {tx=p.x+Math.sin(t*2.1)*12;ty=p.y+9+Math.cos(t*1.7)*7;}
-      if(mode==='campaign'&&campaignLevel===0&&k.kind==='straight')tx=p.x-5;
+      if(k.kind==='straight'){tx=p.x-18+Math.sin(t*.55+k.phase)*3;ty=p.y+2+Math.sin(t*.8+k.phase)*2;}
+      else if(k.kind==='dodge'){tx=p.x+18+Math.sin(t*1.55+k.phase)*8;ty=p.y+12+Math.cos(t*1.3+k.phase)*5;}
+      else if(k.kind==='aggressive'){tx=p.x+Math.sin(t*1.2+k.phase)*6;ty=p.y+21+Math.cos(t*1.8+k.phase)*5;}
+      else {tx=p.x+Math.sin(t*2.1+k.phase)*12;ty=p.y+15+Math.cos(t*1.7+k.phase)*7;}
+      if(mode==='campaign'&&campaignLevel===0&&k.kind==='straight')tx=p.x-16;
+      // Light pairwise separation keeps kite silhouettes and their name tags distinct.
+      let pushX=0,pushY=0;
+      for(const other of rivals){if(other===k||other.cut)continue;let dx=k.position.x-other.position.x,dy=k.position.y-other.position.y;let d=Math.hypot(dx,dy);if(d<18){if(d<.01){dx=Math.sin(k.phase-other.phase);dy=Math.cos(k.phase-other.phase);d=Math.hypot(dx,dy)||1;}const force=(18-d)/18;pushX+=(dx/d)*force*10;pushY+=(dy/d)*force*7;}}
+      tx+=pushX;ty+=pushY;
       const sp=(k.aiSpeed||1)*(k.kind==='phantom'?12:k.kind==='aggressive'?9:k.kind==='dodge'?6:4.7)*(mode==='campaign'?levels[campaignLevel].wind:1);
-      const target=V(clamp(tx,-69,69),clamp(ty,23,77),k.baseZ+Math.sin(t*.6+k.phase)*4);
+      const target=V(clamp(tx,-69,69),clamp(ty,23,82),k.baseZ+Math.sin(t*.6+k.phase)*4);
       k.position.lerp(target,1-Math.exp(-dt*sp*.18));k.position.x+=windVector.x*dt*.42;k.position.y+=Math.sin(t*1.2+k.phase)*dt*.65;k.group.position.copy(k.position);updateKiteBend(k,t);setKiteString(k);
-    }}
+    }
+  }
   function updateFightLink(point){const meter=$('meter'),line=$('fightLine'),dot=$('fightDot'),svg=$('fightLink');camera.updateMatrixWorld();
     if(!point||meter.style.display!=='block'){svg.style.display='none';return;}
     const p=point.clone().project(camera),rect=meter.getBoundingClientRect();
@@ -617,13 +648,40 @@
     x2=clamp(x2,8,innerWidth-8);y2=clamp(y2,72,innerHeight-rect.height-14);
     line.setAttribute('x1',String(innerWidth*.5));line.setAttribute('y1',String(rect.top+8));line.setAttribute('x2',String(x2));line.setAttribute('y2',String(y2));dot.setAttribute('cx',String(x2));dot.setAttribute('cy',String(y2));svg.style.display='block';
   }
+  function resetRivalFightProgress(k){if(!k||k.hits<=0)return;k.hits=0;k.hearts=3;drawKiteHearts(k);updateRivalHearts(k);}
   function updateFight(dt){if(!player)return;
-    if(activeEncounter){encounterTime+=dt;const previousAngle=encounterAngle;encounterAngle=(encounterAngle+dt*encounterSpeed)%360;if(Math.floor(encounterAngle/36)!==Math.floor(previousAngle/36))audio.tick();$('meterNeedle').style.transform=`rotate(${encounterAngle}deg)`;$('meter').style.display='block';$('bottomHint').style.display='none';updateFightLink(activeEncounter.point);return;}
-    $('meter').style.display='none';$('fightLink').style.display='none';if(running&&!paused)$('bottomHint').style.display='block';let best=null,bestD=Infinity;
-    for(const k of rivals){if(k.cut||k.encounterCooldown>0)continue;const crossing=closestStringCrossing(player,k);if(crossing.distance<bestD){bestD=crossing.distance;best={k,point:crossing.point};}}
+    if(activeEncounter){
+      const encounter=activeEncounter,k=encounter.rival;
+      if(!k||k.cut){activeEncounter=null;hideFightUI();return;}
+      // Only the locked rival can keep this encounter alive; other nearby kites are ignored.
+      const crossing=closestStringCrossing(player,k);
+      if(crossing.distance<2.7){encounter.lastCrossingAt=elapsed;k.lastFightCrossingAt=elapsed;encounter.crossingActive=true;encounter.point.copy(crossing.point);}
+      else encounter.crossingActive=false;
+      if(elapsed-encounter.lastCrossingAt>=3){
+        // Progress is cleared only after a full three seconds without this rival's crossing.
+        resetRivalFightProgress(k);activeEncounter=null;hideFightUI();return;
+      }
+      encounterTime+=dt;const previousAngle=encounterAngle;encounterAngle=(encounterAngle+dt*encounterSpeed)%360;
+      if(Math.floor(encounterAngle/36)!==Math.floor(previousAngle/36))audio.tick();
+      $('meterNeedle').style.transform=`rotate(${encounterAngle}deg)`;$('meter').style.display='block';$('bottomHint').style.display='none';
+      $('meter').style.opacity=encounter.crossingActive?'1':'.62';
+      if(encounter.crossingActive){if($('meterCenter strong').textContent==='WAIT')$('meterCenter strong').textContent='TAP!';if($('meterCenter small').textContent==='STRINGS APART · STAY CLOSE')$('meterCenter small').textContent=encounter.isFirst?'FIRST FIGHT · EASY':'HIT THE GREEN';}
+      else{$('meterCenter strong').textContent='WAIT';$('meterCenter small').textContent='STRINGS APART · STAY CLOSE';}
+      updateFightTargetStatus(k);updateFightLink(encounter.point);return;
+    }
+    $('meter').style.display='none';$('meter').style.opacity='1';$('fightLink').style.display='none';$('fightTargetStatus').classList.remove('show');if(running&&!paused)$('bottomHint').style.display='block';
+    let best=null,bestD=Infinity;
+    for(const k of rivals){
+      if(k.cut)continue;
+      const crossing=closestStringCrossing(player,k);
+      if(crossing.distance<2.7)k.lastFightCrossingAt=elapsed;
+      else if(k.hits>0&&elapsed-(Number.isFinite(k.lastFightCrossingAt)?k.lastFightCrossingAt:-Infinity)>=3)resetRivalFightProgress(k);
+      if(k.encounterCooldown>0)continue;
+      if(crossing.distance<bestD){bestD=crossing.distance;best={k,point:crossing.point};}
+    }
     if(best&&bestD<2.15)beginEncounter(best.k,best.point);
-    // Guarantee an early first duel for new players, while still showing a real string crossing.
-    if(!activeEncounter&&elapsed>7&&elapsed<10){const pappu=rivals.find(k=>k.kind==='straight'&&!k.cut&&k.encounterCooldown<=0);if(pappu&&pappu.position.distanceTo(player.position)<18){beginEncounter(pappu,player.position.clone().lerp(pappu.position,.5));}}
+    // Keep the early Pappu encounter as a fallback, but it is still target-locked and tap-gated by live crossing.
+    if(!activeEncounter&&elapsed>7&&elapsed<10){const pappu=rivals.find(k=>k.kind==='straight'&&!k.cut&&k.encounterCooldown<=0);if(pappu&&pappu.position.distanceTo(player.position)<18){const crossing=closestStringCrossing(player,pappu);if(crossing.distance<3.5)beginEncounter(pappu,crossing.point);}}
   }
   function pointToStringDistance(point,k){let best=1e9;for(let i=0;i<=18;i++){const t=i/18;const p=V(lerp(k.position.x,k.anchor.x,t),lerp(k.position.y,k.anchor.y,t)-Math.sin(Math.PI*t)*2.5,lerp(k.position.z,k.anchor.z,t));best=Math.min(best,p.distanceTo(point));}return best;}
   function updateBirds(dt,t){for(const flock of birdFlocks){const g=flock.group;if(flock.escaped){g.position.y+=dt*8;g.position.x+=dt*flock.velocity.x*1.7;if(g.position.y>110){g.position.set(rand(-180,180),rand(32,65),rand(-190,-80));flock.escaped=false;}continue;}
@@ -676,8 +734,8 @@
     const finale=clamp((elapsed-70)/20,0,1),festivalNight=mode==='campaign'&&campaignLevel===5;
     lanterns.forEach((l,i)=>{if(festivalNight||finale>0){l.position.y+=dt*l.userData.rise*(festivalNight?1:finale);if(l.position.y>104){l.position.y=rand(6,15);l.position.x=rand(-180,180);l.position.z=rand(-220,120);}}});
     updatePlayer(dt,elapsed);updateRivals(dt,elapsed);updateFight(dt);updateBirds(dt,elapsed);updateArrow();
-    if(elapsed>60&&!rivals.some(k=>k.kind==='phantom')&&(mode!=='campaign'||levels[campaignLevel].phantom)){
-      const phantom=createKite('THE PHANTOM',{id:'phantom',name:'Phantom',color:0x191625,accent:0x9f7aff,pattern:'star'},false);phantom.kind='phantom';phantom.aiSpeed=1.65;phantom.position.set(rand(-55,55),68,-55);phantom.group.position.copy(phantom.position);phantom.anchor.set(rand(-15,15),roofY+2,17);phantom.target.copy(phantom.position);phantom.hearts=3;phantom.stringMat.color.setHex(0x33263e);rivals.push(phantom);kites.push(phantom);renderRivalPanel();showToast('THE PHANTOM HAS ENTERED THE SKY!');}
+    if(elapsed>60&&!phantomSpawned&&(mode!=='campaign'||levels[campaignLevel].phantom)){
+      phantomSpawned=true;const phantom=createKite('THE PHANTOM',{id:'phantom',name:'Phantom',color:0x191625,accent:0x9f7aff,pattern:'star'},false);phantom.kind='phantom';phantom.aiSpeed=1.65;phantom.position.set(rand(-55,55),68,-55);phantom.group.position.copy(phantom.position);phantom.anchor.set(rand(-15,15),roofY+2,17);phantom.target.copy(phantom.position);phantom.hearts=3;phantom.stringMat.color.setHex(0x33263e);rivals.push(phantom);kites.push(phantom);renderRivalPanel();showToast('THE PHANTOM HAS ENTERED THE SKY!');}
     if(elapsed>70&&audio.ctx&&!fastBeat){audio.setTempo(410);fastBeat=true;}
     if(elapsed>80&&audio.ctx&&!finalBeat){audio.setTempo(285);finalBeat=true;}
     if(Math.floor(elapsed)!==Math.floor(elapsed-dt))updateHUD();
