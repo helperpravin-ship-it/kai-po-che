@@ -474,10 +474,31 @@
       playerKite.position.z+playerKite.anchor.z-rivalKite.anchor.z
     );
   }
-  // A green tap always advances this one locked rival. Hearts are a display derived from hits.
-  function recordLockedGreenHit(encounter){if(!encounter||!encounter.rival||encounter.rival.cut||encounter.cutTriggered)return false;const target=encounter.rival;target.hits=clamp((Number(target.hits)||0)+1,0,3);target.hearts=3-target.hits;encounter.hitCount=target.hits;if(target.hits>=3){encounter.cutTriggered=true;return true;}return false;}
-  // Shared cut-state commit used by both live cuts and the silent startup self-check.
-  function commitRivalCutState(rival,state){if(!rival||rival.cut)return false;rival.cut=true;rival.hits=3;rival.hearts=0;state.cuts+=1;return true;}
+  // A green tap advances exactly the locked object. The result explicitly carries
+  // shouldCut so UI latches can never swallow the third-hit transition.
+  function recordLockedGreenHit(encounter){
+    if(!encounter||!encounter.rival)return {accepted:false,shouldCut:false};
+    const target=encounter.rival;
+    if(target.cutSequenceComplete)return {accepted:false,shouldCut:true};
+    // Recover safely if a previous build left hearts at zero or hits at three.
+    if((Number(target.hits)||0)>=3||(Number(target.hearts)===0)){
+      encounter.cutTriggered=true;return {accepted:false,shouldCut:true};
+    }
+    target.hits=clamp((Number(target.hits)||0)+1,0,3);
+    target.hearts=Math.max(0,3-target.hits);
+    encounter.hitCount=target.hits;
+    const shouldCut=target.hits>=3||target.hearts<=0;
+    if(shouldCut)encounter.cutTriggered=true;
+    return {accepted:true,shouldCut};
+  }
+  // Idempotent authoritative cut-state commit. Do not reject a target just because
+  // another path has already set its visual `cut` flag; count it exactly once.
+  function commitRivalCutState(rival,state){
+    if(!rival||!state)return false;
+    if(!rival.cutCounted){state.cuts=(Number(state.cuts)||0)+1;rival.cutCounted=true;}
+    rival.cut=true;rival.hits=3;rival.hearts=0;
+    return true;
+  }
   // Quiet self-check: intro -> scheduled Pappu hunt -> string meeting -> 3 green taps -> 1/3.
   (function firstFightFlowSelfCheck(){
     const testPlayer={position:V(2,41,-30),anchor:V(0,10,5)};
@@ -491,9 +512,14 @@
       if(simTime>=.35&&playerMid.distanceTo(rivalMid)<3.4){fightAt=simTime;break;}
     }
     if(fightAt===null||fightAt>8)throw new Error('KAI PO CHE first-hunt self-check failed');
-    const rival={hits:0,hearts:3,cut:false},encounter={rival,hitCount:0,cutTriggered:false},matchState={cuts:0};let cutsFired=0;
-    for(let i=0;i<3;i++){if(recordLockedGreenHit(encounter)){cutsFired++;if(!commitRivalCutState(rival,matchState))throw new Error('KAI PO CHE cut commit self-check failed');}}
-    if(cutsFired!==1||matchState.cuts!==1||`${matchState.cuts}/3`!=='1/3'||rival.hits!==3||rival.hearts!==0||!rival.cut)throw new Error('KAI PO CHE 3-hit self-check failed');
+    const rival={hits:0,hearts:3,cut:false,cutCounted:false},encounter={rival,hitCount:0,cutTriggered:false},matchState={cuts:0};let cutsFired=0;
+    for(let i=0;i<3;i++){const hit=recordLockedGreenHit(encounter);if(hit.shouldCut){cutsFired++;if(!cutRival(rival,matchState))throw new Error('KAI PO CHE cut routine self-check failed');}}
+    if(cutsFired!==1||matchState.cuts!==1||`${matchState.cuts}/3`!=='1/3'||rival.hits!==3||rival.hearts!==0||!rival.cut||!rival.cutSequenceComplete)throw new Error('KAI PO CHE 3-hit self-check failed');
+    // Recovery assertion for the live bug report: zero hearts with a stale hit
+    // counter must still invoke the same cut routine, never leave a stuck fight.
+    const staleRival={hits:1,hearts:0,cut:false,cutCounted:false},staleFight={rival:staleRival,hitCount:1,cutTriggered:true},staleState={cuts:0};
+    const staleHit=recordLockedGreenHit(staleFight);
+    if(!staleHit.shouldCut||!cutRival(staleRival,staleState)||staleState.cuts!==1||!staleRival.cut)throw new Error('KAI PO CHE zero-heart recovery self-check failed');
   })();
   function updatePlayerHearts(){$('playerHearts').innerHTML=Array.from({length:3},(_,i)=>`<i class="bigHeart ${i>=playerHearts?'off':''}"></i>`).join('');if(player){player.hearts=playerHearts;drawKiteHearts(player);}}
   function startMatch(){
@@ -556,15 +582,25 @@
   function resolveTap(){
     if(!running||paused||ended||introActive||!activeEncounter||!activeEncounter.crossingActive||$('meter').style.display!=='block')return;
     const now=performance.now();if(now-lastFightTapAt<400)return;lastFightTapAt=now;
-    const encounter=activeEncounter,k=encounter.rival;if(!k||k.cut){activeEncounter=null;hideFightUI();return;}
+    const encounter=activeEncounter,k=encounter.rival;
+    if(!k){activeEncounter=null;hideFightUI();return;}
+    if(k.cut||k.hits>=3||k.hearts<=0||encounter.cutTriggered){cutRival(k,encounter);return;}
     const a=((encounterAngle%360)+360)%360,good=a>=encounter.zoneStart&&a<=encounter.zoneEnd;
     if(good){
       encounter.missesInRow=0;
-      const finalHit=recordLockedGreenHit(encounter);
+      const hitResult=recordLockedGreenHit(encounter);
+      // The exact locked object is finalized immediately at zero hearts/three hits.
+      // This does not depend on encounter flags, animation state, or later frames.
+      if(hitResult.shouldCut||k.hits>=3||k.hearts<=0){
+        drawKiteHearts(k);updateRivalHearts(k);updateFightTargetStatus(k);
+        if(hitResult.accepted){addScore(k.kind==='phantom'?180:100);audio.hit();}
+        $('meterCenter strong').textContent='CUT!';$('meterCenter small').textContent='STRING SNAPPED';
+        cutRival(k,encounter);return;
+      }
+      if(!hitResult.accepted)return;
       drawKiteHearts(k);updateRivalHearts(k);updateFightTargetStatus(k);
       addScore(k.kind==='phantom'?180:100);audio.hit();
-      $('meterCenter strong').textContent=finalHit?'CUT!':'NICE!';$('meterCenter small').textContent=finalHit?'STRING SNAPPED':`${k.hits}/3 · KEEP GOING`;
-      if(finalHit){cutRival(k);return;}
+      $('meterCenter strong').textContent='NICE!';$('meterCenter small').textContent=`${k.hits}/3 · KEEP GOING`;
       showToast(`NICE HIT · ${k.name.toUpperCase()} ${k.hits}/3`);
       setTimeout(()=>{if(activeEncounter===encounter){$('meterCenter strong').textContent=encounter.crossingActive?'TAP!':'WAIT';$('meterCenter small').textContent=encounter.crossingActive?(encounter.isFirst?'FIRST FIGHT · EASY':'HIT THE GREEN'):'STRINGS APART · STAY CLOSE';}},520);
     }else{
@@ -585,12 +621,25 @@
     for(let i=0;i<58;i++){const bit=document.createElement('i');bit.className='cutConfetti';bit.style.background=pick(colors);bit.style.setProperty('--dx',`${rand(-innerWidth*.48,innerWidth*.48).toFixed(1)}px`);bit.style.setProperty('--dy',`${rand(90,innerHeight*.58).toFixed(1)}px`);bit.style.setProperty('--rot',`${rand(-900,900).toFixed(0)}deg`);bit.style.setProperty('--delay',`${rand(0,.14).toFixed(2)}s`);bit.style.width=`${rand(5,11).toFixed(0)}px`;bit.style.height=`${rand(8,17).toFixed(0)}px`;wrap.appendChild(bit);}
     wrap.classList.remove('show');void wrap.offsetWidth;wrap.classList.add('show');clearTimeout(celebrationTimer);celebrationTimer=setTimeout(()=>{wrap.classList.remove('show');wrap.innerHTML='';},1450);
   }
-  function cutRival(k){
-    const cutState={cuts};if(!commitRivalCutState(k,cutState))return;cuts=cutState.cuts;k.cutAt=elapsed;drawKiteHearts(k);k.stringMat.opacity=.72;k.stringMat.color.setHex(0x261b2b);k.velocity.set(rand(-3,3),-2,rand(-2,2));
+  function cutRival(k,encounterOrTestState=null){
+    if(!k)return false;
+    // Self-check mode exercises this same authoritative routine without touching the scene.
+    if(encounterOrTestState&&Object.prototype.hasOwnProperty.call(encounterOrTestState,'cuts')){
+      commitRivalCutState(k,encounterOrTestState);k.cutSequenceComplete=true;return true;
+    }
+    if(k.cutSequenceComplete){if(activeEncounter&&activeEncounter.rival===k){activeEncounter=null;hideFightUI();}return true;}
+    // No `k.cut` / `cutTriggered` / slow-motion guard here: the third hit must win.
+    const cutState={cuts};commitRivalCutState(k,cutState);cuts=cutState.cuts;
+    k.cutSequenceStarted=true;k.cutAt=elapsed;
+    k.hits=3;k.hearts=0;k.stringMat.opacity=.72;k.stringMat.color.setHex(0x261b2b);k.velocity.set(rand(-3,3),-2,rand(-2,2));
     if(activeEncounter&&activeEncounter.rival===k){activeEncounter=null;hideFightUI();}
+    if(huntTarget===k)huntTarget=null;
     // Remove the target from future crossing selection, while keeping it alive for its fall animation.
-    rivals=rivals.filter(r=>r!==k);fallingKites.push(k);
+    rivals=rivals.filter(r=>r!==k);if(!fallingKites.includes(k))fallingKites.push(k);
+    k.group.visible=true;k.string.visible=true;if(k.label)k.label.style.display='none';
     const row=[...$('rivalPanel').children].find(x=>x.dataset.name===k.name);if(row)row.remove();
+    // Give the next surviving rival a clear three-second beat before its hunt begins.
+    nextHuntAt=elapsed+3;huntTarget=null;
     // Cutting a rival rewards survival: restore one string heart, up to the three-heart cap.
     const oldHearts=playerHearts;playerHearts=Math.min(3,playerHearts+1);if(playerHearts!==oldHearts)updatePlayerHearts();
     comboCount=(elapsed-lastCutAt<=10)?comboCount+1:1;lastCutAt=elapsed;
@@ -599,7 +648,10 @@
     // 0.6s slow-motion beat, camera punch-in, paper confetti, golden shout and loose-string tumble.
     slowMoUntil=performance.now()+600;cutZoomUntil=performance.now()+960;cutFocus.copy(k.position);celebrateCut(comboCount);
     showToast(comboCount>1?`COMBO x${comboCount}! KAI PO CHE! 🪁`:'KAI PO CHE! 🪁');
+    updateHUD();
     if(mode==='campaign'&&cuts>=goalCount()){setTimeout(()=>{if(running&&!ended)endMatch(true,'Rooftop cleared! A new sky awaits.');},1050);}
+    k.cutSequenceComplete=true;
+    return true;
   }
   let slowMoUntil=0,fastBeat=false,finalBeat=false;
 
@@ -691,7 +743,7 @@
       k.encounterCooldown=Math.max(0,k.encounterCooldown-dt);
       const p=player.position;let tx,ty,tz;
       const isLocked=!!(activeEncounter&&activeEncounter.rival===k),isHunter=k===huntTarget;
-      if(isLocked||isHunter){const aim=hunterAimFor(player,k);tx=aim.x;ty=aim.y;tz=aim.z;}
+      if(isLocked||isHunter){const aim=hunterAimFor(player,k);const flutter=Math.sin(t*1.8+k.phase),bob=Math.cos(t*2.15+k.phase);tx=aim.x+flutter*1.05;ty=aim.y+bob*.8;tz=aim.z+Math.sin(t*1.35+k.phase)*.9;}
       else if(k.kind==='straight'){tx=p.x-18+Math.sin(t*.55+k.phase)*3;ty=p.y+2+Math.sin(t*.8+k.phase)*2;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
       else if(k.kind==='dodge'){tx=p.x+18+Math.sin(t*1.55+k.phase)*8;ty=p.y+12+Math.cos(t*1.3+k.phase)*5;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
       else if(k.kind==='aggressive'){tx=p.x+Math.sin(t*1.2+k.phase)*6;ty=p.y+21+Math.cos(t*1.8+k.phase)*5;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
@@ -721,7 +773,9 @@
     const crossingLimit=fightProximityThreshold();
     if(activeEncounter){
       const encounter=activeEncounter,k=encounter.rival;
-      if(!k||k.cut){activeEncounter=null;hideFightUI();return;}
+      if(!k){activeEncounter=null;hideFightUI();return;}
+      // Frame-level failsafe: an empty-heart/three-hit target can never remain in a fight.
+      if(k.hearts<=0||k.hits>=3||encounter.cutTriggered||k.cut){cutRival(k,encounter);return;}
       const crossing=closestStringCrossing(player,k);
       if(crossing.distance<=crossingLimit){encounter.lastCrossingAt=elapsed;k.lastFightCrossingAt=elapsed;encounter.crossingActive=true;encounter.point.copy(crossing.point);}
       else encounter.crossingActive=false;
