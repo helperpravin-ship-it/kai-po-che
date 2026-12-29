@@ -353,7 +353,8 @@
     const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:lanternGlowTexture,color:0xffb45b,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
     halo.scale.set(8.5,8.5,1);lantern.add(halo);lantern.userData.halo=halo;
     lantern.position.set(rand(-46,46),rand(26,56),rand(-145,-58));
-    lantern.userData.rise=rand(1.15,1.85);lantern.userData.phase=rand(0,6);scene.add(lantern);lanterns.push(lantern);
+    lantern.userData.startPosition=lantern.position.clone();
+    lantern.userData.rise=rand(1.15,1.85);lantern.userData.phase=rand(0,6);lantern.visible=false;scene.add(lantern);lanterns.push(lantern);
   }
   // A distant star field quietly appears when the sun goes down.
   const starGeo=new THREE.BufferGeometry();const starPos=[];for(let i=0;i<520;i++){const a=rand(-Math.PI,Math.PI),y=rand(18,150),rad=rand(180,520);starPos.push(Math.cos(a)*rad,y,Math.sin(a)*rad-140);}starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffefd4,size:1.5,transparent:true,opacity:0,depthWrite:false}));scene.add(stars);
@@ -420,7 +421,7 @@
 
   const birdFlocks=[];
   function createBird(){const g=new THREE.Group();const wingMat=new THREE.LineBasicMaterial({color:0x37303b,transparent:true,opacity:.92});const wingGeom=new THREE.BufferGeometry().setFromPoints([V(-.8,0,0),V(0,.25,0),V(.8,0,0)]);const w1=new THREE.Line(wingGeom,wingMat);g.add(w1);return g;}
-  for(let f=0;f<5;f++){const g=new THREE.Group();const birds=[];for(let j=0;j<5;j++){const b=createBird();b.position.set((j-2)*2,rand(-1,1),rand(-1,1));g.add(b);birds.push(b);}g.position.set(rand(-170,170),rand(28,67),rand(-170,-80));scene.add(g);birdFlocks.push({group:g,birds,velocity:V(rand(7,15),rand(-.5,.5),rand(-1,1)),phase:rand(0,10),escaped:false});}
+  for(let f=0;f<5;f++){const g=new THREE.Group();const birds=[];for(let j=0;j<5;j++){const b=createBird();b.position.set((j-2)*2,rand(-1,1),rand(-1,1));g.add(b);birds.push(b);}g.position.set(rand(-170,170),rand(28,67),rand(-170,-80));const velocity=V(rand(7,15),rand(-.5,.5),rand(-1,1));scene.add(g);birdFlocks.push({group:g,birds,velocity,startPosition:g.position.clone(),startVelocity:velocity.clone(),phase:rand(0,10),escaped:false});}
 
   // ------------------------------------------------------------
   // 4. AUDIO: ALL SOUND IS SYNTHESISED WITH WEB AUDIO
@@ -551,13 +552,72 @@
     if(!staleHit.shouldCut||!cutRival(staleRival,staleState)||staleState.cuts!==1||!staleRival.cut)throw new Error('KAI PO CHE zero-heart recovery self-check failed');
   })();
   function updatePlayerHearts(){$('playerHearts').innerHTML=Array.from({length:3},(_,i)=>`<i class="bigHeart ${i>=playerHearts?'off':''}"></i>`).join('');if(player){player.hearts=playerHearts;drawKiteHearts(player);}}
+  function resetWorldToStart(menuPreview=false){
+    // Reset all match-only state in one place. Both Fly Again and the Menu path
+    // call this before another mode can begin, so no late-match state leaks over.
+    elapsed=0;timeLeft=matchDuration;score=0;cuts=0;earnedCoins=0;playerHearts=3;
+    windIndex=0;windVector.set(1,0,.25);lastWindChange=0;
+    activeEncounter=null;lastFightTapAt=0;matchFightCount=0;
+    huntTarget=null;lastHuntedRival=null;huntStartedAt=0;huntUntil=0;nextHuntAt=.35;huntCycle=0;
+    comboCount=0;lastCutAt=-Infinity;phantomSpawned=false;
+    encounterAngle=0;encounterSpeed=230;encounterTime=0;
+    slowMoUntil=0;cutZoomUntil=0;cutFocus.set(0,0,0);fastBeat=false;finalBeat=false;
+    ended=false;paused=false;running=false;introActive=false;introElapsed=0;
+
+    // Dismiss every transient overlay/effect before restoring the actual world.
+    clearTimeout(toastTimer);toastTimer=null;$('toast').classList.remove('show');
+    clearTimeout(celebrationTimer);celebrationTimer=0;
+    $('cutCelebration').classList.remove('show');$('cutCelebration').innerHTML='<div id="cutHeadline">KAI PO CHE!</div>';
+    $('matchIntro').classList.remove('show');$('pauseCurtain').style.display='none';$('end').style.display='none';
+    $('bottomHint').style.display='none';hideFightUI();$('fightLink').style.display='none';
+    $('fightTargetStatus').classList.remove('show');$('edgeArrow').style.display='none';
+
+    // updateSun(0) restores all Sky uniforms, sun angle/light, ACES exposure,
+    // fog colour, dusk tint, stars and every string-light intensity in one pass.
+    // Menu preview always shows golden hour; the dedicated Night Festival
+    // campaign level retains its intentional night-time match-start treatment.
+    updateSun(0,menuPreview);
+    lanterns.forEach(l=>{
+      if(l.userData.startPosition)l.position.copy(l.userData.startPosition);
+      l.visible=l.material.opacity>0;
+      l.material.opacity=l.visible?l.material.opacity:0;
+      if(l.userData.halo)l.userData.halo.material.opacity=l.visible?l.userData.halo.material.opacity:0;
+    });
+    birdFlocks.forEach(f=>{
+      f.group.position.copy(f.startPosition);f.velocity.copy(f.startVelocity);f.escaped=false;
+    });
+    updateCityMotion(0);
+    audio.setTempo(650);
+
+    // Return the intro camera to its sweep origin, and remove any residual zoom/roll.
+    camera.position.copy(introCameraFrom);cameraLook.copy(introLookFrom);cameraDesired.copy(introCameraTo);
+    camera.rotation.set(0,0,0);camera.fov=64;camera.updateProjectionMatrix();camera.lookAt(cameraLook);
+    pointerX=0;pointerY=0;hasPointer=false;lastFrame=performance.now();
+
+    if(menuPreview){
+      // The menu backdrop contains only the player's preview kite, not defeated
+      // rivals/Phantom remnants from the previous round.
+      rivals.forEach(removeKite);fallingKites.forEach(removeKite);rivals=[];fallingKites=[];kites=[];
+      if(player){
+        player.cut=false;player.cutSequenceStarted=false;player.cutSequenceComplete=false;
+        player.hits=0;player.hearts=3;player.velocity.set(0,0,0);
+        player.position.set(0,43,-30);player.group.position.copy(player.position);
+        player.target.set(0,43,-30);player.anchor.set(0,roofY+1.7,5);
+        player.group.rotation.set(0,0,0);if(player.label)player.label.style.display='none';
+        updateKiteBend(player,0);setKiteString(player);drawKiteHearts(player);kites.push(player);
+      }
+      updatePlayerHearts();updateHUD();
+    }
+  }
+
   function startMatch(){
     audio.init();if(audio.ctx&&audio.ctx.state==='suspended')audio.ctx.resume();
     if(mode==='daily')random=mulberry32(dateSeed);else if(mode==='campaign')random=mulberry32(4400+campaignLevel*977+dateSeed%997);else random=Math.random;
     matchSeed=mode==='daily'?dateSeed:Math.floor(Math.random()*999999);
-    elapsed=0;timeLeft=90;score=0;cuts=0;earnedCoins=0;playerHearts=3;windIndex=0;windVector.set(1,0,.25);lastWindChange=0;activeEncounter=null;lastFightTapAt=0;matchFightCount=0;huntTarget=null;lastHuntedRival=null;huntStartedAt=0;huntUntil=0;nextHuntAt=.35;huntCycle=0;comboCount=0;lastCutAt=-Infinity;phantomSpawned=false;ended=false;paused=false;running=true;fastBeat=false;finalBeat=false;introActive=true;introElapsed=0;slowMoUntil=0;cutZoomUntil=0;
+    resetWorldToStart(false);
+    running=true;paused=false;ended=false;introActive=true;introElapsed=0;
     $('front').style.display='none';$('end').style.display='none';$('pauseCurtain').style.display='none';$('meter').style.display='none';$('goalSub').textContent=mode==='campaign'?levels[campaignLevel].place:'BEFORE SUNSET';
-    $('matchIntro').classList.add('show');$('introTitle').textContent=`Uttarayan Evening - ${mode==='campaign'?levels[campaignLevel].name:'Pune'}`;$('bottomHint').style.display='none';$('duskTint').style.opacity='0';
+    $('matchIntro').classList.add('show');$('introTitle').textContent=`Uttarayan Evening - ${mode==='campaign'?levels[campaignLevel].name:'Pune'}`;$('bottomHint').style.display='none';
     spawnRivals();updateHUD();showToast('Get ready to fly!');audio.setTempo(650);
     if(mode==='daily'&&saveData.lastDaily!==todayKey){const old=saveData.lastDaily;const prev=new Date(old||'2000-01-01T00:00:00');const now=new Date(todayKey+'T00:00:00');dailyStreak=old&&Math.round((now-prev)/86400000)===1?dailyStreak+1:1;saveData.dailyStreak=dailyStreak;saveData.lastDaily=todayKey;safeSave();}
   }
@@ -699,7 +759,7 @@
     $('endKicker').textContent=mode==='campaign'?(won?'LEVEL CLEARED':'LEVEL ENDED'):mode==='daily'?'TODAY’S SKY COMPLETE':'MATCH COMPLETE';$('endTitle').textContent=title;$('endScore').textContent=score.toLocaleString('en-IN');$('statScore').textContent=score.toLocaleString('en-IN');$('statCuts').textContent=cuts;$('statBest').textContent=best.toLocaleString('en-IN');$('starRow').innerHTML=Array.from({length:3},(_,i)=>`<span class="${i>=stars?'empty':''}">${i<stars?'★':'☆'}</span>`).join('');
     $('endExtra').textContent=`${reason} ${mode==='daily'?`Daily streak: ${dailyStreak} day${dailyStreak===1?'':'s'}. `:''}${earnedCoins?`You earned ${earnedCoins} coins. `:''}${mode==='campaign'&&stars>0&&campaignLevel<5?'Next rooftop unlocked!':''}`;$('end').style.display='flex';$('bottomHint').style.display='none';updateShop();updateLevelPicker();
   }
-  $('againBtn').addEventListener('click',startMatch);$('menuBtn').addEventListener('click',()=>{$('end').style.display='none';$('front').style.display='flex';updateShop();});
+  $('againBtn').addEventListener('click',startMatch);$('menuBtn').addEventListener('click',()=>{resetWorldToStart(true);$('end').style.display='none';$('front').style.display='flex';updateShop();updateLevelPicker();});
   $('shareBtn').addEventListener('click',async()=>{const text=`I scored ${score} and cut ${cuts} kites in KAI PO CHE! Rooftop Kite Wars 🪁 ${mode==='daily'?`Today's Sky ${todayKey} · streak ${dailyStreak}`:'Can you beat my sky?'} Play your own round!`;
     try{await navigator.clipboard.writeText(text);showToast('SKY STORY COPIED!');}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('SKY STORY COPIED!');}catch(err){showToast('COPY NOT AVAILABLE ON THIS BROWSER');}ta.remove();}});
 
@@ -723,7 +783,7 @@
   const introCameraFrom=V(-82,62,86),introCameraTo=V(0,33,4),introLookFrom=V(0,18,-95),introLookTo=V(0,46,-62);
   // A static preview kite gives the title screen a living rooftop-sky backdrop.
   player=createKite('YOU',currentDesign(),true);player.position.set(0,43,-30);player.group.position.copy(player.position);setKiteString(player);
-  function updateSun(t){
+  function updateSun(t,preview=false){
     const p=clamp(t/90,0,1);
     const finale=clamp((t-70)/20,0,1);
     sky.material.uniforms.turbidity.value=4.0+finale*1.6;
@@ -744,7 +804,7 @@
     scene.fog.color.copy(fogColor);
     scene.background=null;
     stars.material.opacity=clamp((p-.55)*2.2,0,.72);
-    const festivalNight=mode==='campaign'&&campaignLevel===5;
+    const festivalNight=!preview&&mode==='campaign'&&campaignLevel===5;
     // Rooftop lights become fully readable by 75s; the sky tint still deepens
     // smoothly through the final twenty seconds.
     const light=festivalNight?1:clamp((t-70)/5,0,1);
@@ -756,6 +816,7 @@
     homeFestoonBulbs.forEach((b,i)=>b.scale.setScalar(.88+Math.sin(clock.elapsedTime*3+i*.55)*.12));
     roofGlowLightA.intensity=light*2.3;roofGlowLightB.intensity=light*2.3;
     lanterns.forEach((l,i)=>{
+      l.visible=light>0;
       l.material.opacity=light;
       l.userData.halo.material.opacity=light*.9;
       l.scale.set(.82*(.96+Math.sin(clock.elapsedTime*2+i)*.05),1.22*(.96+Math.sin(clock.elapsedTime*2+i)*.05),.82);
