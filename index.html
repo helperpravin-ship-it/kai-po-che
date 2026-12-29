@@ -320,12 +320,41 @@
   for(let i=0;i<24;i++){const g=new THREE.Group();g.position.set(rand(-230,230),rand(18,28),rand(-220,220));const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,4,5),frameMat);pole.position.y=2;g.add(pole);const flag=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.15,5,3),new THREE.MeshStandardMaterial({color:pick(clothColors),side:THREE.DoubleSide,roughness:.8}));flag.position.set(1.1,3.35,0);g.add(flag);cityGroup.add(g);flags.push({g,flag,phase:rand(0,6)});}
   const smoke=[];
   for(let i=0;i<14;i++){const pts=Array.from({length:8},(_,k)=>V(0,k*.8,0));const geo=new THREE.BufferGeometry().setFromPoints(pts);const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x766c69,transparent:true,opacity:.24}));line.position.set(rand(-220,220),rand(12,20),rand(-220,220));cityGroup.add(line);smoke.push({line,phase:rand(0,6)});}
-  const lightBulbCount=260;const bulbMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.19,6,5),new THREE.MeshStandardMaterial({color:0xffcb72,emissive:0xff8a36,emissiveIntensity:0,roughness:.35}),lightBulbCount);
+  const lightBulbCount=260;const bulbMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.27,7,6),new THREE.MeshStandardMaterial({color:0xffcb72,emissive:0xff963d,emissiveIntensity:0,roughness:.32,toneMapped:false}),lightBulbCount);
   const lightLines=new THREE.Group();cityGroup.add(lightLines);let bi=0;
   for(let row=0;row<10;row++){const z=-185+row*40;const pts=[];for(let j=0;j<26;j++){const x=-260+j*20;const y=22+Math.sin(j/25*Math.PI)*-4+rand(-.3,.3);pts.push(V(x,y,z));tempObj.position.set(x,y,z);tempObj.scale.setScalar(1);tempObj.updateMatrix();bulbMesh.setMatrixAt(bi++,tempObj.matrix);}const cable=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x514152,transparent:true,opacity:.42}));lightLines.add(cable);}
   bulbMesh.count=bi;cityGroup.add(bulbMesh);
+  // A close, unmistakable festoon on the player's rooftop edge. These bulbs
+  // sit in the camera's lower field of view, rather than only on distant roofs.
+  const homeFestoonBulbs=[];
+  const homeFestoonMat=new THREE.MeshBasicMaterial({color:0xffc36d,transparent:true,opacity:0,toneMapped:false});
+  const homeFestoonGeom=new THREE.SphereGeometry(.24,8,6);
+  const homeFestoonCableMat=new THREE.LineBasicMaterial({color:0x594149,transparent:true,opacity:.0});
+  const homeFestoonPoints=[];
+  for(let i=0;i<19;i++){
+    const x=-10.8+i*1.2,y=roofY+2.15+Math.sin(i/18*Math.PI)*-.7,z=12.42;
+    const bulb=new THREE.Mesh(homeFestoonGeom,homeFestoonMat);bulb.position.set(x,y,z);home.add(bulb);homeFestoonBulbs.push(bulb);homeFestoonPoints.push(V(x,y,z));
+  }
+  const homeFestoonCable=new THREE.Line(new THREE.BufferGeometry().setFromPoints(homeFestoonPoints),homeFestoonCableMat);home.add(homeFestoonCable);
+  const roofGlowLightA=new THREE.PointLight(0xffa94c,0,34,2);roofGlowLightA.position.set(-8,roofY+3,8);home.add(roofGlowLightA);
+  const roofGlowLightB=new THREE.PointLight(0xffa94c,0,34,2);roofGlowLightB.position.set(8,roofY+3,8);home.add(roofGlowLightB);
   const lanterns=[];
-  for(let i=0;i<12;i++){const lantern=new THREE.Mesh(new THREE.SphereGeometry(.55,9,8),new THREE.MeshStandardMaterial({color:0xffc15c,emissive:0xff7722,emissiveIntensity:.0,transparent:true,opacity:0,depthWrite:false}));lantern.position.set(rand(-180,180),rand(3,13),rand(-220,120));lantern.userData.rise=rand(1.25,2.35);lantern.userData.phase=rand(0,6);scene.add(lantern);lanterns.push(lantern);}
+  // Eight lanterns are deliberately placed in the player's forward sky view.
+  // Each has a warm additive halo so it reads clearly on phone-sized screens.
+  const lanternGlowCanvas=document.createElement('canvas');lanternGlowCanvas.width=128;lanternGlowCanvas.height=128;
+  const lanternGlowCtx=lanternGlowCanvas.getContext('2d');
+  const lanternGlowGradient=lanternGlowCtx.createRadialGradient(64,64,2,64,64,62);
+  lanternGlowGradient.addColorStop(0,'rgba(255,224,151,1)');lanternGlowGradient.addColorStop(.22,'rgba(255,158,62,.68)');lanternGlowGradient.addColorStop(1,'rgba(255,116,38,0)');
+  lanternGlowCtx.fillStyle=lanternGlowGradient;lanternGlowCtx.fillRect(0,0,128,128);
+  const lanternGlowTexture=new THREE.CanvasTexture(lanternGlowCanvas);lanternGlowTexture.colorSpace=THREE.SRGBColorSpace;
+  for(let i=0;i<8;i++){
+    const lantern=new THREE.Mesh(new THREE.SphereGeometry(.72,10,8),new THREE.MeshBasicMaterial({color:0xffb64e,transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+    lantern.scale.set(.82,1.22,.82);
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:lanternGlowTexture,color:0xffb45b,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    halo.scale.set(8.5,8.5,1);lantern.add(halo);lantern.userData.halo=halo;
+    lantern.position.set(rand(-46,46),rand(26,56),rand(-145,-58));
+    lantern.userData.rise=rand(1.15,1.85);lantern.userData.phase=rand(0,6);scene.add(lantern);lanterns.push(lantern);
+  }
   // A distant star field quietly appears when the sun goes down.
   const starGeo=new THREE.BufferGeometry();const starPos=[];for(let i=0;i<520;i++){const a=rand(-Math.PI,Math.PI),y=rand(18,150),rad=rand(180,520);starPos.push(Math.cos(a)*rad,y,Math.sin(a)*rad-140);}starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffefd4,size:1.5,transparent:true,opacity:0,depthWrite:false}));scene.add(stars);
 
@@ -655,7 +684,15 @@
   }
   let slowMoUntil=0,fastBeat=false,finalBeat=false;
 
-  function endMatch(won,reason='Sunset!'){if(ended)return;ended=true;running=false;paused=false;introActive=false;$('matchIntro').classList.remove('show');$('duskTint').style.opacity='0';activeEncounter=null;hideFightUI();$('pauseCurtain').style.display='none';
+  function endMatch(won,reason='Sunset!'){
+    if(ended)return;
+    // Sunset is authoritative even if a TAP encounter or Phantom hunt is active.
+    ended=true;running=false;paused=false;introActive=false;activeEncounter=null;huntTarget=null;
+    slowMoUntil=0;cutZoomUntil=0;
+    $('matchIntro').classList.remove('show');$('duskTint').style.opacity='0';
+    hideFightUI();$('fightLink').style.display='none';$('fightTargetStatus').classList.remove('show');
+    $('edgeArrow').style.display='none';$('bottomHint').style.display='none';$('pauseCurtain').style.display='none';
+    updateHUD();
     const best=Math.max(Number(saveData.best)||0,score);saveData.best=best;let stars=0;const cleared=won||cuts>=goalCount();if(cleared){stars=1;if(score>=900)stars=2;if(playerHearts===3)stars=3;}
     if(mode==='campaign'&&stars>0){saveData.levelStars[campaignLevel]=Math.max(Number(saveData.levelStars[campaignLevel]||0),stars);}
     safeSave();const title=score>=1800?'KAI PO CHE LEGEND':score>=1000?'SKY CHAMPION':score>=450?'PATANGBAAZ':'GULLY ROOKIE';
@@ -675,8 +712,8 @@
   // ------------------------------------------------------------
   let pointerX=0,pointerY=0,hasPointer=false;
   function pointerMove(e){const rect=renderer.domElement.getBoundingClientRect();pointerX=clamp(((e.clientX-rect.left)/rect.width)*2-1,-1,1);pointerY=clamp(((e.clientY-rect.top)/rect.height)*2-1,-1,1);hasPointer=true;}
-  renderer.domElement.addEventListener('pointermove',pointerMove,{passive:true});
-  renderer.domElement.addEventListener('pointerdown',e=>{if(activeEncounter){resolveTap();return;}pointerMove(e);},{passive:false});
+  window.addEventListener('pointermove',pointerMove,{passive:true});
+  renderer.domElement.addEventListener('pointerdown',e=>{pointerMove(e);if(activeEncounter){resolveTap();return;}},{passive:false});
   window.addEventListener('keydown',e=>{if(e.code==='Escape'&&running&&!ended){paused=!paused;$('pauseCurtain').style.display=paused?'flex':'none';}});
 
   // ------------------------------------------------------------
@@ -708,16 +745,37 @@
     scene.background=null;
     stars.material.opacity=clamp((p-.55)*2.2,0,.72);
     const festivalNight=mode==='campaign'&&campaignLevel===5;
-    const light=festivalNight?1:clamp((p-.76)/.2,0,1);
+    // Rooftop lights become fully readable by 75s; the sky tint still deepens
+    // smoothly through the final twenty seconds.
+    const light=festivalNight?1:clamp((t-70)/5,0,1);
     $('duskTint').style.opacity=String(festivalNight ? .78 : finale*.78);
-    bulbMesh.material.emissiveIntensity=light*2.1;
-    bulbMesh.material.color.setHSL(.1,.7,lerp(.7,.4,light));
-    lanterns.forEach((l,i)=>{l.material.emissiveIntensity=light*(festivalNight?1.7:1.35);l.material.opacity=light*(festivalNight?1:(i<8?.92:0));l.scale.setScalar((festivalNight?1.22:1)*(.92+Math.sin(clock.elapsedTime*2+i)*.07));});
+    bulbMesh.material.emissiveIntensity=light*3.35;
+    bulbMesh.material.color.setHSL(.105,.82,lerp(.72,.52,light));
+    homeFestoonMat.opacity=light;
+    homeFestoonCableMat.opacity=light*.62;
+    homeFestoonBulbs.forEach((b,i)=>b.scale.setScalar(.88+Math.sin(clock.elapsedTime*3+i*.55)*.12));
+    roofGlowLightA.intensity=light*2.3;roofGlowLightB.intensity=light*2.3;
+    lanterns.forEach((l,i)=>{
+      l.material.opacity=light;
+      l.userData.halo.material.opacity=light*.9;
+      l.scale.set(.82*(.96+Math.sin(clock.elapsedTime*2+i)*.05),1.22*(.96+Math.sin(clock.elapsedTime*2+i)*.05),.82);
+    });
   }
   function updateWind(t){if(t-lastWindChange>=15){lastWindChange=t;windIndex=(windIndex+1)%windNames.length;const a=rand(0,Math.PI*2),strength=windIndex===7?.16:rand(.7,1.8);windVector.set(Math.cos(a)*strength,0,Math.sin(a)*strength);showToast(`WIND SHIFT · ${windNames[windIndex]}`);updateHUD();}}
   function updateCityMotion(t){laundry.forEach(o=>{o.clothes.forEach((m,i)=>{m.rotation.z=Math.sin(t*3+o.phase+i)*.18+windVector.x*.055;m.rotation.y=windVector.z*.08;});});flags.forEach(o=>{o.flag.rotation.y=windVector.x*.27+Math.sin(t*4+o.phase)*.12;o.flag.rotation.z=windVector.z*.15;});wavingPeople.forEach(o=>{o.armPivot.rotation.z=-.72+Math.sin(t*5+o.phase)*.42+windVector.x*.08;});smoke.forEach(o=>{const a=o.line.geometry.attributes.position;for(let i=0;i<a.count;i++){const rise=i*.8;a.setXYZ(i,windVector.x*rise*.5+Math.sin(t+o.phase+i*.45)*.22,rise,windVector.z*rise*.5);}a.needsUpdate=true;o.line.material.opacity=.1+Math.sin(t+o.phase)*.035;});}
   const tmpProject=V();
-  function updatePlayer(dt,t){if(!player)return;const desiredX=pointerX*44,desiredY=clamp(43-pointerY*18,25,67);player.target.set(desiredX,desiredY,-30+windVector.z*1.2);const follow=1-Math.exp(-dt*3.7);player.position.x=lerp(player.position.x,player.target.x+windVector.x*1.4,follow);player.position.y=lerp(player.position.y,player.target.y+Math.sin(t*1.3)*.6,follow);player.position.z=lerp(player.position.z,player.target.z,follow);player.group.position.copy(player.position);updateKiteBend(player,t);setKiteString(player);}
+  function updatePlayer(dt,t){
+    if(!player)return;
+    const desiredX=pointerX*44,desiredY=clamp(43-pointerY*18,25,67);
+    const sailSwayX=Math.sin(t*1.35+player.phase)*1.05+windVector.x*1.7;
+    const sailSwayY=Math.sin(t*1.75+player.phase)*.72;
+    player.target.set(desiredX+sailSwayX,desiredY+sailSwayY,-30+windVector.z*1.8);
+    const follow=1-Math.exp(-dt*3.7);
+    player.position.x=lerp(player.position.x,player.target.x,follow);
+    player.position.y=lerp(player.position.y,player.target.y,follow);
+    player.position.z=lerp(player.position.z,player.target.z,follow);
+    player.group.position.copy(player.position);updateKiteBend(player,t);setKiteString(player);
+  }
   function scheduleRivalHunt(t){
     if(activeEncounter)return;
     if(huntTarget&&(huntTarget.cut||t>=huntUntil)){
@@ -743,7 +801,7 @@
       k.encounterCooldown=Math.max(0,k.encounterCooldown-dt);
       const p=player.position;let tx,ty,tz;
       const isLocked=!!(activeEncounter&&activeEncounter.rival===k),isHunter=k===huntTarget;
-      if(isLocked||isHunter){const aim=hunterAimFor(player,k);const flutter=Math.sin(t*1.8+k.phase),bob=Math.cos(t*2.15+k.phase);tx=aim.x+flutter*1.05;ty=aim.y+bob*.8;tz=aim.z+Math.sin(t*1.35+k.phase)*.9;}
+      if(isLocked||isHunter){const aim=hunterAimFor(player,k);const flutter=Math.sin(t*1.8+k.phase),bob=Math.cos(t*2.15+k.phase);tx=aim.x+flutter*1.65+windVector.x*1.5;ty=aim.y+bob*1.15+Math.sin(t*2.4+k.phase)*.38;tz=aim.z+Math.sin(t*1.35+k.phase)*1.2+windVector.z*1.5;}
       else if(k.kind==='straight'){tx=p.x-18+Math.sin(t*.55+k.phase)*3;ty=p.y+2+Math.sin(t*.8+k.phase)*2;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
       else if(k.kind==='dodge'){tx=p.x+18+Math.sin(t*1.55+k.phase)*8;ty=p.y+12+Math.cos(t*1.3+k.phase)*5;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
       else if(k.kind==='aggressive'){tx=p.x+Math.sin(t*1.2+k.phase)*6;ty=p.y+21+Math.cos(t*1.8+k.phase)*5;tz=k.baseZ+Math.sin(t*.6+k.phase)*4;}
@@ -756,7 +814,11 @@
       const sp=(k.aiSpeed||1)*(k.kind==='phantom'?12:k.kind==='aggressive'?9:k.kind==='dodge'?6:4.7)*(mode==='campaign'?levels[campaignLevel].wind:1);
       const target=V(clamp(tx,-78,78),clamp(ty,20,86),tz);
       const followRate=isLocked?10:isHunter?8.0:sp*.18;
-      k.position.lerp(target,1-Math.exp(-dt*followRate));k.target.copy(target);if(!isHunter&&!isLocked){k.position.x+=windVector.x*dt*.42;k.position.y+=Math.sin(t*1.2+k.phase)*dt*.65;}
+      k.position.lerp(target,1-Math.exp(-dt*followRate));k.target.copy(target);
+      // Keep every airborne kite visibly alive during an encounter: even the
+      // locked rival receives a small continuous breeze/flutter offset.
+      k.position.x+=windVector.x*dt*.18+Math.sin(t*2.1+k.phase)*dt*.20;
+      k.position.y+=Math.sin(t*1.2+k.phase)*dt*.32;
       k.group.position.copy(k.position);updateKiteBend(k,t);setKiteString(k);
     }
   }
@@ -841,22 +903,48 @@
   function updateCamera(dt,t){if(!player)return;if(introActive){const p=clamp(introElapsed/4,0,1),e=p*p*(3-2*p);camera.position.lerpVectors(introCameraFrom,introCameraTo,e);cameraLook.lerpVectors(introLookFrom,introLookTo,e);camera.fov=lerp(64,56,e);camera.updateProjectionMatrix();camera.lookAt(cameraLook);return;}const kite=player.position;cameraDesired.set(kite.x*.48,kite.y-10,kite.z+36);camera.position.lerp(cameraDesired,1-Math.exp(-dt*2.2));cameraLook.set(kite.x*.18,kite.y+9,kite.z-31);cameraLook.x+=Math.sin(t*.32)*1.5;cameraLook.y+=Math.sin(t*.7)*.65;
     const zoomActive=performance.now()<cutZoomUntil;if(zoomActive){const strength=clamp((cutZoomUntil-performance.now())/820,0,1);cameraLook.lerp(cutFocus,.22*strength);}
     const targetFov=zoomActive?47:(innerWidth<innerHeight?64:57);camera.fov=lerp(camera.fov,targetFov,1-Math.exp(-dt*5));camera.updateProjectionMatrix();camera.lookAt(cameraLook);camera.rotation.z=lerp(camera.rotation.z,-pointerX*.018,dt*1.8);}
-  function updateMatch(dt){if(!running||paused||ended)return;
-    if(introActive){introElapsed+=dt;if(introElapsed>=4)finishIntro();return;}
-    if(performance.now()<slowMoUntil)dt*=.35;
-    elapsed+=dt;timeLeft=Math.max(0,90-elapsed);updateSun(elapsed);updateWind(elapsed);updateCityMotion(elapsed);
+  function advanceMatchClock(currentElapsed,realDt){
+    const rawElapsed=currentElapsed+Math.max(0,realDt);
+    const finished=rawElapsed>=matchDuration-.00001;
+    const nextElapsed=finished?matchDuration:Math.min(matchDuration,rawElapsed);
+    return {elapsed:nextElapsed,timeLeft:Math.max(0,matchDuration-nextElapsed),finished};
+  }
+  // Quiet clock regression: cut slow-motion must not stretch the 90-second round.
+  (function matchClockSelfCheck(){
+    const probe=advanceMatchClock(89.985,.02);
+    if(!probe.finished||probe.timeLeft!==0||Math.abs(probe.elapsed-90)>.0001)throw new Error('KAI PO CHE real-time match clock self-check failed');
+  })();
+  function updateMatch(frameDt,realDt=frameDt){
+    if(!running||paused||ended)return;
+    if(introActive){introElapsed+=realDt;if(introElapsed>=4)finishIntro();return;}
+    const slowMotionActive=performance.now()<slowMoUntil;
+    const rivalMotionDt=slowMotionActive?frameDt*.35:frameDt;
+    const previousElapsed=elapsed;
+    const clockState=advanceMatchClock(elapsed,realDt);
+    elapsed=clockState.elapsed;timeLeft=clockState.timeLeft;
+    // Check sunset before any fight, lantern or movement update, so it cannot
+    // be delayed by an active TAP meter or a long background-tab frame.
+    if(clockState.finished){updateHUD();endMatch(cuts>=goalCount(),'The sun has set.');return;}
+    updateSun(elapsed);updateWind(elapsed);updateCityMotion(elapsed);
     const finale=clamp((elapsed-70)/20,0,1),festivalNight=mode==='campaign'&&campaignLevel===5;
-    lanterns.forEach((l,i)=>{if(festivalNight||finale>0){l.position.y+=dt*l.userData.rise*(festivalNight?1:finale);if(l.position.y>104){l.position.y=rand(6,15);l.position.x=rand(-180,180);l.position.z=rand(-220,120);}}});
-    updatePlayer(dt,elapsed);updateRivals(dt,elapsed);updateFight(dt);updateBirds(dt,elapsed);updateArrow();
+    lanterns.forEach((l,i)=>{
+      if(festivalNight||finale>0){
+        l.position.y+=frameDt*l.userData.rise*(festivalNight?1:(.72+finale*.28));
+        l.position.x+=Math.sin(elapsed*.45+l.userData.phase)*frameDt*.22;
+        if(l.position.y>94){l.position.y=rand(26,43);l.position.x=clamp((player?.position.x||0)+rand(-42,42),-70,70);l.position.z=rand(-145,-62);}
+      }
+    });
+    // Player steering and the real match clock stay full-speed during cut slow-mo.
+    // Only rival/falling-kite motion receives the brief cinematic slowdown.
+    updatePlayer(frameDt,elapsed);updateRivals(rivalMotionDt,elapsed);updateFight(frameDt);updateBirds(frameDt,elapsed);updateArrow();
     if(elapsed>60&&!phantomSpawned&&(mode!=='campaign'||levels[campaignLevel].phantom)){
       phantomSpawned=true;const phantom=createKite('THE PHANTOM',{id:'phantom',name:'Phantom',color:0x191625,accent:0x9f7aff,pattern:'star'},false);phantom.kind='phantom';phantom.aiSpeed=1.65;phantom.position.set(rand(-55,55),68,-55);phantom.group.position.copy(phantom.position);phantom.anchor.set(rand(-15,15),roofY+2,17);phantom.target.copy(phantom.position);phantom.hearts=3;phantom.stringMat.color.setHex(0x33263e);rivals.push(phantom);kites.push(phantom);renderRivalPanel();showToast('THE PHANTOM HAS ENTERED THE SKY!');}
     if(elapsed>70&&audio.ctx&&!fastBeat){audio.setTempo(410);fastBeat=true;}
     if(elapsed>80&&audio.ctx&&!finalBeat){audio.setTempo(285);finalBeat=true;}
-    if(Math.floor(elapsed)!==Math.floor(elapsed-dt))updateHUD();
-    if(timeLeft<=0)endMatch(cuts>=goalCount(),'The sun has set.');
+    if(Math.floor(elapsed)!==Math.floor(previousElapsed))updateHUD();
   }
-  function animate(){requestAnimationFrame(animate);const now=performance.now();let dt=Math.min(.05,(now-lastFrame)/1000||.016);lastFrame=now;const t=clock.getElapsedTime();updateMatch(dt);updateCamera(dt,t);if(activeEncounter)updateFightLink(activeEncounter.point);updateNameTags();composer.render();
-    frameCount++;fpsTime+=dt;if(fpsTime>2){const fps=frameCount/fpsTime;frameCount=0;fpsTime=0;if(fps<27&&qualityScale>0){qualityScale=0;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1));renderer.shadowMap.enabled=false;}else if(fps>52&&qualityScale===0&&!lowPower){qualityScale=1;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.45));renderer.shadowMap.enabled=true;} }
+  function animate(){requestAnimationFrame(animate);const now=performance.now();const realDt=Math.max(0,(now-lastFrame)/1000||.016);const frameDt=Math.min(.05,realDt||.016);lastFrame=now;const t=clock.getElapsedTime();updateMatch(frameDt,realDt);updateCamera(frameDt,t);if(activeEncounter)updateFightLink(activeEncounter.point);updateNameTags();composer.render();
+    frameCount++;fpsTime+=frameDt;if(fpsTime>2){const fps=frameCount/fpsTime;frameCount=0;fpsTime=0;if(fps<27&&qualityScale>0){qualityScale=0;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1));renderer.shadowMap.enabled=false;}else if(fps>52&&qualityScale===0&&!lowPower){qualityScale=1;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.45));renderer.shadowMap.enabled=true;} }
   }
   animate();
 
